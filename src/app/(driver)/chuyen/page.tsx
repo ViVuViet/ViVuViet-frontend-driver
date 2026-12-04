@@ -5,10 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import {
   acceptScheduleTrip,
-  collectPassengerPayment,
   fetchTripDetail,
   reportIncident,
-  updatePassengerStatus,
+  updateScheduleAssignmentStatus,
   updateScheduleTripStatus,
 } from "@/lib/api/driver-trips";
 import { normalizeTripDetail } from "@/lib/api/driver-normalize";
@@ -20,6 +19,7 @@ import { TripInfoPanel } from "./_components/trip-info-panel";
 import { TripPassengersPanel } from "./_components/trip-passengers-panel";
 import { TripSummary } from "./_components/trip-summary";
 import { TripTimelinePanel } from "./_components/trip-timeline-panel";
+import { useRouter } from "next/navigation";
 
 const STATUS_BADGE =
   "inline-flex flex-none items-center rounded-full bg-sky-100 px-2.5 py-[5px] text-[11px] font-bold tracking-[0.02em] whitespace-nowrap text-sky-800";
@@ -57,6 +57,7 @@ function TripDetailContent() {
   const [error, setError] = useState<string | null>(null);
   const [incidentOpen, setIncidentOpen] = useState(false);
   const [mutating, setMutating] = useState<Set<string>>(new Set());
+  const router = useRouter()
 
   const isMutating = useCallback(
     (action: string) => mutating.has(action),
@@ -132,17 +133,48 @@ function TripDetailContent() {
     }
   };
 
+  const handleAssignmentStatus = async (
+    status: "PREPARING" | "ARRIVED"
+  ) => {
+    if (!tripId) return;
+    const action = status === "PREPARING" ? "preparing" : "arrived";
+    startMutating(action);
+    try {
+      await updateScheduleAssignmentStatus(tripId, status);
+      await loadTrip();
+    } catch (err: unknown) {
+      alert(
+        messageOf(
+          err,
+          status === "PREPARING"
+            ? "Không cập nhật được trạng thái chuẩn bị."
+            : "Không xác nhận được đã tới."
+        )
+      );
+    } finally {
+      stopMutating(action);
+    }
+  };
+
   const handleStartTrip = async () => {
     if (!tripId) return;
     startMutating("start");
+    // console.log("try tryt")
     try {
       await updateScheduleTripStatus(tripId, "IN_PROGRESS");
       await loadTrip();
+      // console.log("done try")
+      router.push(`/dieu-hanh?tripId=${tripId}`)
     } catch (err: unknown) {
       alert(messageOf(err, "Không bắt đầu được chuyến."));
     } finally {
       stopMutating("start");
     }
+  };
+
+  const handleOpenOperate = () => {
+    if (!tripId) return;
+    router.push(`/dieu-hanh?tripId=${tripId}`);
   };
 
   const handleIncidentSubmit = async (
@@ -159,35 +191,6 @@ function TripDetailContent() {
       alert(messageOf(err, "Không gửi được báo cáo sự cố."));
     } finally {
       stopMutating("incident");
-    }
-  };
-
-  const handlePickUp = async (ticketId: string) => {
-    if (!tripId) return;
-    startMutating(`pickup-${ticketId}`);
-    try {
-      await updatePassengerStatus(tripId, ticketId, "PICKED_UP");
-      await loadTrip();
-    } catch (err: unknown) {
-      alert(messageOf(err, "Không cập nhật được trạng thái hành khách."));
-    } finally {
-      stopMutating(`pickup-${ticketId}`);
-    }
-  };
-
-  const handleCollectPayment = async (
-    ticketId: string,
-    collectedAmount: number
-  ) => {
-    if (!tripId) return;
-    startMutating(`payment-${ticketId}`);
-    try {
-      await collectPassengerPayment(tripId, ticketId, collectedAmount);
-      await loadTrip();
-    } catch (err: unknown) {
-      alert(messageOf(err, "Không thu được tiền."));
-    } finally {
-      stopMutating(`payment-${ticketId}`);
     }
   };
 
@@ -224,7 +227,12 @@ function TripDetailContent() {
   }
 
   const canStart =
-    tripData.statusLabel !== "Đang chạy" && !isMutating("start");
+    tripData.tripStatus === "SCHEDULED" &&
+    ["ACCEPTED", "PREPARING", "ARRIVED"].includes(tripData.assignmentStatus);
+
+  const canOpenOperate =
+    tripData.tripStatus === "IN_PROGRESS" ||
+    tripData.tripStatus === "COMPLETED";
 
   return (
     <main id="main">
@@ -251,16 +259,29 @@ function TripDetailContent() {
           </header>
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleStartTrip}
-              disabled={!canStart}
-              aria-describedby="tcdLenhHint"
-              className={PRIMARY}
-            >
-              Điều hành chuyến
-              <Icon name="arrow-right" className="h-[18px] w-[18px]" />
-            </button>
+            {canStart ? (
+              <button
+                type="button"
+                onClick={handleStartTrip}
+                disabled={isMutating("start")}
+                aria-describedby="tcdLenhHint"
+                className={PRIMARY}
+              >
+                {isMutating("start") ? "Đang khởi hành..." : "Bắt đầu chuyến"}
+                <Icon name="arrow-right" className="h-[18px] w-[18px]" />
+              </button>
+            ) : null}
+
+            {canOpenOperate ? (
+              <button
+                type="button"
+                onClick={handleOpenOperate}
+                className={PRIMARY}
+              >
+                Vào điều hành
+                <Icon name="arrow-right" className="h-[18px] w-[18px]" />
+              </button>
+            ) : null}
 
             <button
               type="button"
@@ -278,8 +299,13 @@ function TripDetailContent() {
             <div className="grid gap-[clamp(18px,2.4vw,24px)]">
               <AssignmentPanel
                 assignment={tripData.assignment}
+                assignmentStatus={tripData.assignmentStatus}
                 onAccept={handleAccept}
+                onPreparing={() => void handleAssignmentStatus("PREPARING")}
+                onArrived={() => void handleAssignmentStatus("ARRIVED")}
                 isAccepting={isMutating("accept")}
+                isPreparing={isMutating("preparing")}
+                isArrived={isMutating("arrived")}
               />
               <TripInfoPanel
                 departTime={tripData.departTime}
@@ -291,9 +317,6 @@ function TripDetailContent() {
               <TripPassengersPanel
                 passengers={tripData.passengers}
                 totalSeats={tripData.totalSeats}
-                onPickUp={handlePickUp}
-                onCollectPayment={handleCollectPayment}
-                isMutating={isMutating}
               />
             </div>
 
