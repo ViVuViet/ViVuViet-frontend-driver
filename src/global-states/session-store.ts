@@ -18,7 +18,11 @@ export const useSessionStore = create<SessionState>()((set) => ({
   ready: false,
   readyWithUser: false,
 
-  setUser: (user) => set({ user }),
+  setUser: (user) =>
+    set((state) => ({
+      user,
+      readyWithUser: state.ready && Boolean(user),
+    })),
 
   markReady: () =>
     set((state) => ({ ready: true, readyWithUser: Boolean(state.user) })),
