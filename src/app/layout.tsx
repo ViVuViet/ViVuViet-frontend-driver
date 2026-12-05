@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Noto_Sans } from "next/font/google";
 
+import { QueryProvider } from "@/components/providers/query-provider";
+import { SessionSync } from "@/components/providers/session-sync";
 import { Sprite } from "@/components/ui/sprite";
 
 import "./globals.css";
@@ -27,7 +29,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${heading.variable} ${body.variable}`}>
+    <html
+      lang="vi"
+      className={`${heading.variable} ${body.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <body className="min-h-dvh bg-canvas font-body leading-[1.65] text-slate-600 antialiased">
         <a
           href="#main"
@@ -36,7 +42,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Bỏ qua điều hướng
         </a>
         <Sprite />
-        {children}
+        <QueryProvider>
+          <SessionSync />
+          {children}
+        </QueryProvider>
       </body>
     </html>
   );

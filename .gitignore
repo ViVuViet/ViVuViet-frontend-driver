@@ -41,3 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 1stplan.md
+api.md
+.agents
+trip_status_api.md
+.opencode
