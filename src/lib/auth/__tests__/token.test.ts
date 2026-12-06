@@ -35,4 +35,29 @@ describe("JWT token helpers", () => {
     expect(isTokenExpired(null)).toBe(true);
   });
 
+  it("extracts roles and display names cleanly", () => {
+    expect(rolesFromValues(["ROLE_DRIVER:c1", "unknown"])).toEqual(["driver"]);
+    expect(rolesFromValues([])).toEqual(["driver"]);
+    expect(displayNameFromIdentifier("nguyen.van_a@vivuviet.vn")).toBe("Nguyen Van A");
+  });
+
+  it("builds AuthUser preferring backend profile over JWT claims", () => {
+    const token = makeJwt({
+      sub: "u-99",
+      authorities: ["DRIVER:comp-1"],
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    const user = userFromAccessToken(token, "fallback@test.vn", {
+      id: "u-99",
+      fullName: "Trần Văn B",
+      phone: "0912345678",
+      authorities: ["DRIVER:comp-1"],
+    });
+
+    expect(user).not.toBeNull();
+    expect(user?.name).toBe("Trần Văn B");
+    expect(user?.identifier).toBe("0912345678");
+    expect(user?.roles).toEqual(["driver"]);
+    expect(user?.permissions).toContain("trips:read");
+  });
 });
