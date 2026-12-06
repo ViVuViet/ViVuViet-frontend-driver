@@ -6,20 +6,20 @@ const ROLE_ALIASES: Record<string, AuthRole> = {
   driver: "driver",
   drivers: "driver",
   tai_xe: "driver",
-  "tài xế": "driver",
+  tài_xế: "driver",
   dispatcher: "dispatcher",
   dieu_phoi: "dispatcher",
-  "điều phối": "dispatcher",
+  điều_phối: "dispatcher",
   admin: "admin",
   administrator: "admin",
   customer: "customer",
   passenger: "customer",
   khach_hang: "customer",
-  "khách hàng": "customer",
+  khách_hàng: "customer",
   staff: "staff",
   employee: "staff",
   nhan_vien: "staff",
-  "nhân viên": "staff",
+  nhân_viên: "staff",
 };
 
 const ROLE_PERMISSIONS: Record<AuthRole, Permission[]> = {
@@ -66,6 +66,7 @@ export function normalizeRole(value: string): AuthRole | null {
     .trim()
     .toLowerCase()
     .replace(/^role_/, "")
+    .split(":")[0]
     .replace(/[\s-]+/g, "_");
 
   return ROLE_ALIASES[cleaned] ?? null;
