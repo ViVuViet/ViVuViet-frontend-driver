@@ -33,7 +33,8 @@ export function maskPhone(phone: string): string {
   return `${head} *** ${tail}`;
 }
 
-export function formatMoney(amount: number): string {
+export function formatMoney(amount: number | null | undefined): string {
+  if (amount == null || !Number.isFinite(amount)) return "—";
   return moneyFormatter.format(amount);
 }
 
@@ -64,11 +65,9 @@ export function formatLocalTime(iso: string | undefined): string {
 
 export function formatTripTime(iso: string | undefined): string {
   if (!iso) return "—";
-  try {
-    return localTimeFormatter.format(new Date(iso));
-  } catch {
-    return "—";
-  }
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return localTimeFormatter.format(d);
 }
 
 export function formatWhen(iso: string | undefined): string {
@@ -127,12 +126,9 @@ export function formatInspection(iso: string | null | undefined): string {
 
 export function formatExpiryDate(isoDate: string | undefined): string {
   if (!isoDate) return "—";
-  try {
-    const d = new Date(isoDate);
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const year = String(d.getFullYear()).slice(-2);
-    return `HSD ${month}/${year}`;
-  } catch {
-    return "—";
-  }
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return "—";
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = String(d.getFullYear()).slice(-2);
+  return `HSD ${month}/${year}`;
 }
