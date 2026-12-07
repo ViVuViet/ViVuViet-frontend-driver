@@ -67,15 +67,19 @@ export function startOfWeek(dateKey: string): string {
 }
 
 export function formatShortDate(dateKey: string): string {
-  const [, month, day] = dateKey.split("-");
+  const parts = dateKey.split("-");
+  if (parts.length !== 3 || !parts[1] || !parts[2]) return "--/--";
 
-  return `${day}/${month}`;
+  return `${parts[2]}/${parts[1]}`;
 }
 
 export function formatLongDate(dateKey: string): string {
-  const [year, month, day] = dateKey.split("-");
+  const parts = dateKey.split("-");
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+    return "--/--/----";
+  }
 
-  return `${day}/${month}/${year}`;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
 export function formatWeekRange(weekStart: string): string {
