@@ -4,7 +4,7 @@ import type {
   DriverVehicleRecentTrip,
   DriverVehicleResponse,
 } from "@/types/driver";
-import { formatExpiryDate, formatTripTime } from "@/utils/format";
+import { formatExpiryDate, formatWhen } from "@/utils/format";
 
 export function normalizeVehicle(
   api: DriverVehicleResponse
@@ -12,7 +12,13 @@ export function normalizeVehicle(
   const specs: VehicleSpec[] = [
     { label: "Loại xe", value: api.vehicleType || "—" },
     { label: "Biển số", value: api.plateNumber || "—" },
-    { label: "Số chỗ", value: `${api.passengerCapacity} chỗ` },
+    {
+      label: "Số chỗ",
+      value:
+        api.passengerCapacity != null && Number.isFinite(api.passengerCapacity)
+          ? `${api.passengerCapacity} chỗ`
+          : "—",
+    },
     { label: "Năm sản xuất", value: String(api.manufacturingYear || "—") },
     { label: "Nhiên liệu", value: api.fuelType || "—" },
     { label: "Màu xe", value: api.color || "—" },
@@ -33,8 +39,12 @@ export function normalizeVehicleDocuments(
   return api.map((doc) => ({
     id: doc.id,
     name: doc.type || doc.description || "Giấy tờ",
-    detail: `${doc.documentNumber || ""} · ${doc.issuer || ""}`.trim() || "—",
-    valid: doc.status === "ACTIVE",
+    detail:
+      [doc.documentNumber, doc.issuer]
+        .map((v) => v?.trim())
+        .filter(Boolean)
+        .join(" · ") || "—",
+    valid: doc.status === "ACTIVE" || doc.status === "VALID",
     expiry: formatExpiryDate(doc.expiresOn),
   }));
 }
@@ -44,16 +54,11 @@ export function normalizeVehicleRecentTrips(
 ): VehicleTrip[] {
   return api.map((item) => {
     const isCompleted = item.assignmentStatus === "COMPLETED";
-    const departTime = formatTripTime(item.trip.departureAt);
-    const timeLabel =
-      item.trip.departureAt && departTime !== "—"
-        ? `Hôm nay · ${departTime}`
-        : "—";
 
     return {
       id: item.trip.tripCode || item.trip.id,
       route: item.trip.routeName || "—",
-      time: timeLabel,
+      time: item.trip.departureAt ? `Hom nay · ${formatWhen(item.trip.departureAt)}` : "—",
       success: isCompleted,
     };
   });
