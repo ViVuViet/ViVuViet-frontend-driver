@@ -28,4 +28,34 @@ describe("format utilities", () => {
     expect(formatCurrency(200000)).toContain("200.000");
   });
 
+  it("BUG-DRV-01: formatExpiryDate and formatTripTime reject invalid ISO strings", () => {
+    expect(formatExpiryDate("invalid-date")).toBe("—");
+    expect(formatExpiryDate(undefined)).toBe("—");
+    expect(formatExpiryDate("2027-05-15")).toBe("HSD 05/27");
+    expect(formatTripTime("not-a-date")).toBe("—");
+    expect(formatTripTime(undefined)).toBe("—");
+  });
+
+  it("formats time in Asia/Ho_Chi_Minh and local time safely", () => {
+    expect(formatTime(undefined)).toBe("--:--");
+    expect(formatTime("2026-12-12T01:30:00.000Z")).toBe("08:30");
+    expect(formatLocalTime("invalid")).toBe("--:--");
+    expect(formatWhen(undefined)).toBe("—");
+    expect(formatWhen("bad")).toBe("—");
+  });
+
+  it("formats duration, distance, and inspection label", () => {
+    expect(formatDuration(null)).toBe("—");
+    expect(formatDuration(0)).toBe("—");
+    expect(formatDuration(90)).toBe("1 giờ 30 phút");
+    expect(formatDuration(120)).toBe("2 giờ");
+    expect(formatDuration(45)).toBe("45 phút");
+
+    expect(formatDistance(-5)).toBe("—");
+    expect(formatDistance(125.5)).toBe("125,5 km");
+
+    expect(formatInspection(null)).toBe("");
+    expect(formatInspection("bad")).toBe("");
+    expect(formatInspection("2027-08-20")).toBe("Đăng kiểm 08/2027");
+  });
 });
