@@ -58,7 +58,7 @@ export function normalizeVehicleRecentTrips(
     return {
       id: item.trip.tripCode || item.trip.id,
       route: item.trip.routeName || "—",
-      time: item.trip.departureAt ? `Hom nay · ${formatWhen(item.trip.departureAt)}` : "—",
+      time: formatWhen(item.trip.departureAt),
       success: isCompleted,
     };
   });
