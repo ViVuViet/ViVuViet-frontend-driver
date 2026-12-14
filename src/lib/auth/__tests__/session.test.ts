@@ -1,79 +1,180 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+
+import { API_BASE_URL } from "@/api/client/base";
+import { getQueryClient } from "@/api/query-client";
 import { useSessionStore } from "@/global-states/session-store";
-import { AuthApiError, getCurrentUser, loginRequest, logoutRequest } from "../session";
-import { ApiError } from "@/api/types";
-import { getItem, STORAGE_KEYS } from "@/utils/storage";
+import { STORAGE_KEYS, getItem } from "@/utils/storage";
+import { AuthApiError, loginRequest, logoutRequest } from "../session";
+import { makeMe } from "@/test/fixtures/me";
+import { server } from "@/test/msw/server";
 
-vi.mock("@/api/auth/api/login", () => ({
-  loginAPI: vi.fn(),
-}));
-vi.mock("@/api/auth/api/get-me", () => ({
-  getMeAPI: vi.fn(),
-}));
-vi.mock("@/api/auth/api/logout", () => ({
-  logoutAPI: vi.fn(),
-}));
+const base = API_BASE_URL;
 
-import { loginAPI } from "@/api/auth/api/login";
-import { getMeAPI } from "@/api/auth/api/get-me";
-import { logoutAPI } from "@/api/auth/api/logout";
-
-function makeJwt(sub: string): string {
-  const b64 = btoa(JSON.stringify({ sub, exp: Math.floor(Date.now() / 1000) + 3600 }));
-  return `hdr.${b64}.sig`;
+function envelope<T>(wsResponse: T, code = 0, message = "OK") {
+  return { code, message, wsResponse };
 }
 
-describe("auth session requests", () => {
+const tokens = {
+  tokenType: "Bearer",
+  accessToken: "access-1",
+  refreshToken: "refresh-1",
+  expiresIn: 3600,
+};
+
+describe("loginRequest — đăng nhập tài xế", () => {
   beforeEach(() => {
-    window.localStorage.clear();
-    useSessionStore.setState({ user: null, ready: false, readyWithUser: false });
-    vi.clearAllMocks();
+    useSessionStore.setState({ user: null, hydrated: false });
+    getQueryClient().clear();
   });
 
-  it("loginRequest persists tokens, populates store, and returns user", async () => {
-    vi.mocked(loginAPI).mockResolvedValue({
-      accessToken: makeJwt("drv-1"),
-      refreshToken: "ref-1",
-    });
-    vi.mocked(getMeAPI).mockResolvedValue({
-      id: "drv-1",
-      fullName: "Tài Xế 1",
-      email: "drv1@vivuviet.vn",
-      authorities: ["DRIVER:comp-1"],
-    });
+  it("DRIVER hợp lệ → lưu token, nạp hồ sơ thật và cache /me", async () => {
+    server.use(
+      http.post(`${base}/auth/login`, () => HttpResponse.json(envelope(tokens))),
+      http.get(`${base}/me`, () => HttpResponse.json(envelope(makeMe()))),
+    );
 
-    const user = await loginRequest({ identifier: "drv1@vivuviet.vn", password: "123" });
+    const user = await loginRequest({ identifier: "tai@x.com", password: "x" });
 
-    expect(user.id).toBe("drv-1");
-    expect(getItem(STORAGE_KEYS.refreshToken)).toBe("ref-1");
-    expect(useSessionStore.getState().readyWithUser).toBe(true);
+    expect(user).toEqual({
+      id: "user-1",
+      name: "Nguyễn Văn Tài",
+      email: "tai@x.com",
+      phone: "0912345678",
+    });
+    expect(getItem(STORAGE_KEYS.accessToken)).toBe("access-1");
+    expect(getQueryClient().getQueryData(["me"])).toMatchObject({
+      id: "user-1",
+    });
   });
 
-  it("loginRequest wraps ApiError in AuthApiError", async () => {
-    vi.mocked(loginAPI).mockRejectedValue(new ApiError(1002, "Sai mật khẩu", 401));
+  it("không phải DRIVER → AuthApiError 403, xoá phiên và cache", async () => {
+    server.use(
+      http.post(`${base}/auth/login`, () => HttpResponse.json(envelope(tokens))),
+      http.get(`${base}/me`, () =>
+        HttpResponse.json(
+          envelope(makeMe({ authorities: ["CUSTOMER:company-1"] })),
+        ),
+      ),
+    );
 
-    await expect(loginRequest({ identifier: "a", password: "b" })).rejects.toMatchObject({
+    await expect(
+      loginRequest({ identifier: "a@x.com", password: "x" }),
+    ).rejects.toMatchObject({
       name: "AuthApiError",
-      status: 401,
-      message: "Sai mật khẩu",
-    } satisfies Partial<AuthApiError>);
+      status: 403,
+    });
+
+    expect(getItem(STORAGE_KEYS.accessToken)).toBeNull();
+    expect(useSessionStore.getState().user).toBeNull();
+    expect(getQueryClient().getQueryData(["me"])).toBeUndefined();
   });
 
-  it("logoutRequest clears tokens and session store even if API rejects", async () => {
-    window.localStorage.setItem(STORAGE_KEYS.accessToken, "tok");
-    vi.mocked(logoutAPI).mockRejectedValue(new Error("network"));
+  it("tài khoản chưa ACTIVE → AuthApiError 403 với lý do kích hoạt", async () => {
+    server.use(
+      http.post(`${base}/auth/login`, () => HttpResponse.json(envelope(tokens))),
+      http.get(`${base}/me`, () =>
+        HttpResponse.json(envelope(makeMe({ accountStatus: "PENDING" }))),
+      ),
+    );
 
-    await logoutRequest();
+    await expect(
+      loginRequest({ identifier: "a@x.com", password: "x" }),
+    ).rejects.toMatchObject({
+      name: "AuthApiError",
+      status: 403,
+      message: expect.stringContaining("kích hoạt"),
+    });
+  });
+
+  it("token rỗng → AuthApiError 502, không lưu phiên", async () => {
+    server.use(
+      http.post(`${base}/auth/login`, () =>
+        HttpResponse.json(envelope({ ...tokens, accessToken: "" })),
+      ),
+    );
+
+    await expect(
+      loginRequest({ identifier: "a@x.com", password: "x" }),
+    ).rejects.toMatchObject({ name: "AuthApiError", status: 502 });
 
     expect(getItem(STORAGE_KEYS.accessToken)).toBeNull();
     expect(useSessionStore.getState().user).toBeNull();
   });
 
-  it("getCurrentUser clears session when /me fails", async () => {
-    window.localStorage.setItem(STORAGE_KEYS.accessToken, makeJwt("drv-1"));
-    vi.mocked(getMeAPI).mockRejectedValue(new Error("401"));
+  it("/me lỗi mạng → giữ phiên tạm với tên từ identifier", async () => {
+    server.use(
+      http.post(`${base}/auth/login`, () => HttpResponse.json(envelope(tokens))),
+      http.get(`${base}/me`, () =>
+        HttpResponse.json({ message: "boom" }, { status: 500 }),
+      ),
+    );
 
-    expect(await getCurrentUser()).toBeNull();
+    const user = await loginRequest({
+      identifier: "a.b_c-d@x.com",
+      password: "x",
+    });
+
+    expect(user.name).toBe("A B C D");
+    expect(getItem(STORAGE_KEYS.accessToken)).toBe("access-1");
+  });
+
+  it("/me trả INVALID_TOKEN → interceptor xoá phiên, đăng nhập báo 502", async () => {
+    server.use(
+      http.post(`${base}/auth/login`, () => HttpResponse.json(envelope(tokens))),
+      http.get(`${base}/me`, () =>
+        HttpResponse.json(envelope(null, 6, "Token hỏng"), { status: 401 }),
+      ),
+      http.post(`${base}/auth/refresh`, () =>
+        HttpResponse.json(envelope(null, 6, "Refresh hỏng"), { status: 401 }),
+      ),
+    );
+
+    await expect(
+      loginRequest({ identifier: "a@x.com", password: "x" }),
+    ).rejects.toMatchObject({ name: "AuthApiError", status: 502 });
+
     expect(getItem(STORAGE_KEYS.accessToken)).toBeNull();
+    expect(useSessionStore.getState().user).toBeNull();
+  });
+});
+
+describe("logoutRequest", () => {
+  beforeEach(() => {
+    useSessionStore.setState({ user: null, hydrated: false });
+    getQueryClient().clear();
+  });
+
+  it("dù logoutAPI lỗi vẫn xoá phiên và cache /me", async () => {
+    useSessionStore.setState({ user: { name: "Tài xế" } });
+    getQueryClient().setQueryData(["me"], makeMe());
+    server.use(
+      http.post(`${base}/auth/logout`, () =>
+        HttpResponse.json({ message: "boom" }, { status: 500 }),
+      ),
+    );
+
+    await expect(logoutRequest()).resolves.toBeUndefined();
+    expect(useSessionStore.getState().user).toBeNull();
+    expect(getQueryClient().getQueryData(["me"])).toBeUndefined();
+  });
+
+  it("logout thành công cũng xoá phiên", async () => {
+    useSessionStore.setState({ user: { name: "Tài xế" } });
+    server.use(
+      http.post(`${base}/auth/logout`, () => HttpResponse.json(envelope(null))),
+    );
+
+    await logoutRequest();
+    expect(useSessionStore.getState().user).toBeNull();
+  });
+});
+
+describe("AuthApiError", () => {
+  it("giữ status và code", () => {
+    const error = new AuthApiError("Lỗi", 403, 6);
+    expect(error.name).toBe("AuthApiError");
+    expect(error.status).toBe(403);
+    expect(error.code).toBe(6);
   });
 });

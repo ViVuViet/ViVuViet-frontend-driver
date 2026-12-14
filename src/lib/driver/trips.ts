@@ -11,7 +11,28 @@ import {
   formatInspection,
   formatLocalTime,
   formatWhen,
+  maskPhone,
 } from "@/utils/format";
+
+/*
+ * Số phút trễ = giờ khởi hành thực tế - giờ dự kiến; chỉ tính khi đã khởi hành
+ * trễ thực tế (backend không trả sẵn field này cho FE tài xế).
+ */
+function computeLateMinutes(
+  departureAt?: string,
+  actualDepartureAt?: string
+): number | undefined {
+  if (!departureAt || !actualDepartureAt) return undefined;
+
+  const planned = new Date(departureAt).getTime();
+  const actual = new Date(actualDepartureAt).getTime();
+
+  if (!Number.isFinite(planned) || !Number.isFinite(actual)) return undefined;
+
+  const diff = Math.round((actual - planned) / 60_000);
+
+  return diff > 0 ? diff : undefined;
+}
 
 export function normalizeDriverTrip(
   item: DriverTripListItem,
@@ -40,6 +61,10 @@ export function normalizeDriverTrip(
     passengerCapacity: vehicle?.passengerCapacity ?? undefined,
     inspectionExpiresOn: vehicle?.inspectionExpiresOn ?? undefined,
     vehicleStatus: vehicle?.status ?? undefined,
+    lateMinutes: computeLateMinutes(
+      trip.departureAt,
+      trip.actualDepartureAt
+    ),
   };
 }
 
@@ -171,8 +196,10 @@ export function normalizeTripDetail(apiData: unknown): TripDetail {
   const passengers = data.passengers ?? [];
   const departTime = formatLocalTime(trip.departureAt);
   const passengerCount = data.passengerCount ?? passengers.length;
-  const totalSeats = vehicle.passengerCapacity ?? 16;
-  const availableSeats = Math.max(0, totalSeats - passengerCount);
+  const capacity = Number(vehicle.passengerCapacity);
+  const totalSeats = Number.isFinite(capacity) && capacity > 0 ? capacity : 16;
+  const usedSeats = Math.min(Math.max(passengerCount, 0), totalSeats);
+  const availableSeats = totalSeats - usedSeats;
   const assignmentStatus = data.assignmentStatus || "ASSIGNED";
   const assignmentMeta =
     ASSIGNMENT_META[assignmentStatus] ?? ASSIGNMENT_META.ASSIGNED;
@@ -251,7 +278,7 @@ export function normalizeTripDetail(apiData: unknown): TripDetail {
       id: p.id || "",
       initial: p.passengerName?.charAt(0) || "?",
       name: p.passengerName || "",
-      phone: p.passengerPhone || "",
+      phone: maskPhone(p.passengerPhone || ""),
       phoneRaw: p.passengerPhone || "",
       picked:
         p.passengerTripStatus === "PICKED_UP" ||

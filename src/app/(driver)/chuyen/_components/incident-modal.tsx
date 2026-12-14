@@ -1,6 +1,7 @@
-import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import type { DriverIncidentType } from "@/types/driver";
+
+import { useIncidentModal } from "../_hooks/use-incident-modal";
 
 const LABEL =
   "mb-1.5 ml-0.5 block text-[11px] font-bold uppercase tracking-[0.09em] text-slate-500";
@@ -29,15 +30,21 @@ export function IncidentModal({
   onSubmit,
   isSubmitting,
 }: IncidentModalProps) {
-  const [type, setType] = useState("");
-  const [description, setDescription] = useState("");
+  const { type, description, setType, setDescription, handleSubmit } =
+    useIncidentModal({
+      onSubmit,
+    });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!type || description.trim().length < 3) return;
-    onSubmit(type, description.trim());
-    setType("");
-    setDescription("");
+  /*
+   * Xoá form khi đóng modal: modal luôn mounted nên state sống qua các lần
+   * mở/đóng; nếu Hủy/Đóng lúc đang nhập dở, lần mở sau không giữ draft cũ.
+   */
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setType("");
+      setDescription("");
+    }
+    onOpenChange(next);
   };
 
   if (!open) {
@@ -79,7 +86,7 @@ export function IncidentModal({
           <button
             type="button"
             aria-label="Đóng"
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
             className="grid h-11 w-11 flex-none place-items-center rounded-[10px] text-slate-500 transition-colors hover:bg-canvas hover:text-ink"
           >
             <Icon name="close" className="h-[18px] w-[18px]" />
@@ -104,7 +111,7 @@ export function IncidentModal({
                 id="incidentType"
                 name="incidentType"
                 required
-                defaultValue=""
+                value={type}
                 onChange={(e) => setType(e.target.value)}
                 className={`${CONTROL} h-12 appearance-none px-3.5 pr-9 text-[14.5px] font-medium`}
               >
@@ -131,6 +138,7 @@ export function IncidentModal({
               name="incidentNote"
               rows={3}
               required
+              value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="VD: Xe nổ lốp tại Cầu Giẽ"
               className={`${CONTROL} min-h-[84px] resize-y px-3.5 py-3 text-base leading-[1.55] placeholder:text-slate-400`}
@@ -140,7 +148,7 @@ export function IncidentModal({
           <div className="mt-1 flex flex-col-reverse gap-2.5 min-[481px]:flex-row min-[481px]:flex-wrap min-[481px]:justify-end">
             <button
               type="button"
-              onClick={() => onOpenChange(false)}
+              onClick={() => handleOpenChange(false)}
               className={`${BUTTON} w-full border border-line bg-white text-ink hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 min-[481px]:w-auto`}
             >
               Hủy

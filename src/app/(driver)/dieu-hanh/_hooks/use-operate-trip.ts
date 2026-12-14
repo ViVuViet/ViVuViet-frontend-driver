@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import type { OperateTrip } from "@/types";
 import {
@@ -16,22 +12,6 @@ import {
   updateTripStatusAPI,
 } from "@/api/driver/trips/api";
 import { normalizeOperateTrip } from "@/lib/driver/operate";
-
-const subscribeToClock = (onChange: () => void) => {
-  const timer = setInterval(onChange, 60_000);
-
-  return () => clearInterval(timer);
-};
-
-const getServerToday = () => "";
-
-const todayKey = (): string => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
 
 function errorMessage(error: unknown): string {
   return error instanceof Error
@@ -44,13 +24,13 @@ interface UseOperateTripProps {
 }
 
 export function useOperateTrip({ tripId }: UseOperateTripProps) {
+  const router = useRouter();
   const [trip, setTrip] = useState<OperateTrip | null>(null);
   const [loading, setLoading] = useState(Boolean(tripId));
   const [error, setError] = useState<string | null>(
     tripId ? null : "Thiếu mã chuyến."
   );
   const [mutating, setMutating] = useState<Set<string>>(new Set());
-  const today = useSyncExternalStore(subscribeToClock, todayKey, getServerToday);
 
   const isMutating = useCallback(
     (action: string) => mutating.has(action),
@@ -115,19 +95,12 @@ export function useOperateTrip({ tripId }: UseOperateTripProps) {
     []
   );
 
-  const startTrip = useCallback(async () => {
-    await runAction("start", async () => {
-      await updateTripStatusAPI(tripId, "IN_PROGRESS");
-    });
-    await loadTrip();
-  }, [tripId, runAction, loadTrip]);
-
   const completeTrip = useCallback(async () => {
     await runAction("complete", async () => {
       await updateTripStatusAPI(tripId, "COMPLETED");
     });
-    await loadTrip();
-  }, [tripId, runAction, loadTrip]);
+    router.replace("/lich-chay");
+  }, [tripId, runAction, router]);
 
   const pickUpPassenger = useCallback(
     async (ticketId: string) => {
@@ -172,10 +145,7 @@ export function useOperateTrip({ tripId }: UseOperateTripProps) {
     trip,
     loading,
     error,
-    today,
     isMutating,
-    reload: loadTrip,
-    startTrip,
     completeTrip,
     pickUpPassenger,
     dropOffPassenger,

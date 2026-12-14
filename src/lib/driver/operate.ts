@@ -82,6 +82,7 @@ export function normalizeOperateTrip(apiData: unknown): OperateTrip {
       status,
       paid,
       amount: collectedAmount,
+      fareAmount,
       fare: formatMoney(fareAmount),
       paymentMethod: "Tiền mặt",
       pickup: p.pickupAddress || "",
@@ -144,6 +145,7 @@ export function normalizeOperateTrip(apiData: unknown): OperateTrip {
     from,
     to,
     status: statusLabel,
+    tripStatus: trip.status || "",
     vehicle: vehicleLabel,
     progress: {
       boarded,

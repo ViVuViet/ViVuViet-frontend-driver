@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { ConfirmModal } from "./_components/confirm-modal";
@@ -8,7 +8,7 @@ import { IncidentModal } from "./_components/incident-modal";
 import { PassengersPanel } from "./_components/passengers-panel";
 import { RoutePanel } from "./_components/route-panel";
 import { TripSidebar } from "./_components/trip-sidebar";
-import { useOperateTrip } from "./_hooks/use-operate-trip";
+import { useDieuHanhPage } from "./_hooks/use-dieu-hanh-page";
 
 const LOADING_FALLBACK = (
   <main id="main" className="p-6">
@@ -39,14 +39,17 @@ function OperateTripContent({ tripId }: { tripId: string }) {
     loading,
     error,
     isMutating,
-    completeTrip,
+    requestEndTrip,
+    confirmEndTrip,
     pickUpPassenger,
     dropOffPassenger,
     collectPayment,
     submitIncident,
-  } = useOperateTrip({ tripId });
-
-  const [incidentOpen, setIncidentOpen] = useState(false);
+    incidentOpen,
+    setIncidentOpen,
+    confirmEndOpen,
+    setConfirmEndOpen,
+  } = useDieuHanhPage({ tripId });
 
   if (loading) return LOADING_FALLBACK;
   if (!trip) {
@@ -138,7 +141,7 @@ function OperateTripContent({ tripId }: { tripId: string }) {
                 summary={trip.summary}
                 status={trip.status}
                 onReportIncident={() => setIncidentOpen(true)}
-                onEndTrip={completeTrip}
+                onEndTrip={requestEndTrip}
                 isEnding={isMutating("complete")}
               />
             </aside>
@@ -146,7 +149,15 @@ function OperateTripContent({ tripId }: { tripId: string }) {
         </div>
       </div>
 
-      <ConfirmModal />
+      <ConfirmModal
+        open={confirmEndOpen}
+        title="Kết thúc chuyến"
+        description="Bạn có chắc muốn kết thúc chuyến này? Sau khi kết thúc, chuyến sẽ chuyển sang trạng thái hoàn thành."
+        confirmLabel="Kết thúc chuyến"
+        busy={isMutating("complete")}
+        onConfirm={confirmEndTrip}
+        onCancel={() => setConfirmEndOpen(false)}
+      />
       <IncidentModal
         open={incidentOpen}
         onOpenChange={setIncidentOpen}

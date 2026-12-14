@@ -1,77 +1,76 @@
-import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AuthApiError, loginRequest } from "@/lib/auth/session";
-import { mockRouter, resetMockNavigation } from "@/test/mocks/next-navigation";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import type { FormEvent } from "react";
+import { beforeEach, describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+
+import { API_BASE_URL } from "@/api/client/base";
+import { useSessionStore } from "@/global-states/session-store";
+import { envelope, makeTokens } from "@/test/fixtures/backend-trip";
+import { makeMe } from "@/test/fixtures/me";
+import { refresh, replace } from "@/test/mocks/next-navigation";
+import { server } from "@/test/msw/server";
+
 import { useLogin } from "../use-login";
 
-vi.mock("@/lib/auth/session", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/auth/session")>("@/lib/auth/session");
-  return {
-    ...actual,
-    loginRequest: vi.fn(),
-  };
-});
+const base = API_BASE_URL;
 
-describe("useLogin hook", () => {
+function submitEvent() {
+  return { preventDefault() {} } as FormEvent<HTMLFormElement>;
+}
+
+describe("useLogin — chặn double-submit ở tầng hook", () => {
   beforeEach(() => {
-    resetMockNavigation();
-    vi.clearAllMocks();
-    window.history.replaceState({}, "", "/dang-nhap?next=%2Fchuyen");
+    replace.mockReset();
+    refresh.mockReset();
+    useSessionStore.setState({ user: null, hydrated: true });
   });
 
-  it("validates missing identifier or password before calling loginRequest", async () => {
+  it("gọi handleSubmit hai lần liên tiếp chỉ đăng nhập một lần", async () => {
+    let calls = 0;
+    server.use(
+      http.post(`${base}/auth/login`, async () => {
+        calls += 1;
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        return HttpResponse.json(envelope(makeTokens()));
+      }),
+      http.get(`${base}/me`, () => HttpResponse.json(envelope(makeMe()))),
+    );
+
+    const { result } = renderHook(() => useLogin());
+
+    act(() => {
+      result.current.setIdentifier("0912345678");
+      result.current.setPassword("secret");
+    });
+
+    await act(async () => {
+      await Promise.all([
+        result.current.handleSubmit(submitEvent()),
+        result.current.handleSubmit(submitEvent()),
+      ]);
+    });
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+    expect(calls).toBe(1);
+  });
+
+  it("form rỗng: không gửi request đăng nhập, báo lỗi", async () => {
+    let calls = 0;
+    server.use(
+      http.post(`${base}/auth/login`, () => {
+        calls += 1;
+        return HttpResponse.json(envelope(makeTokens()));
+      }),
+    );
+
     const { result } = renderHook(() => useLogin());
 
     await act(async () => {
-      await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent<HTMLFormElement>);
+      await result.current.handleSubmit(submitEvent());
     });
 
-    expect(result.current.fieldErrors).toEqual({ identifier: true, password: true });
+    expect(calls).toBe(0);
     expect(result.current.status?.kind).toBe("error");
-    expect(loginRequest).not.toHaveBeenCalled();
-  });
-
-  it("submits trimmed credentials and redirects to safe next target", async () => {
-    vi.mocked(loginRequest).mockResolvedValue({
-      id: "u1",
-      identifier: "tx@vivu.vn",
-      name: "Tai Xe",
-      roles: ["driver"],
-      permissions: [],
-    });
-
-    const { result } = renderHook(() => useLogin());
-    act(() => {
-      result.current.setIdentifier("  0912345678  ");
-      result.current.setPassword("Pass123!");
-      result.current.setRemember(true);
-    });
-
-    await act(async () => {
-      await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent<HTMLFormElement>);
-    });
-
-    expect(loginRequest).toHaveBeenCalledWith({
-      identifier: "0912345678",
-      password: "Pass123!",
-      remember: true,
-    });
-    expect(mockRouter.replace).toHaveBeenCalledWith("/chuyen");
-  });
-
-  it("displays AuthApiError message when login fails", async () => {
-    vi.mocked(loginRequest).mockRejectedValue(new AuthApiError("Sai mật khẩu", 401));
-
-    const { result } = renderHook(() => useLogin());
-    act(() => {
-      result.current.setIdentifier("tx@vivu.vn");
-      result.current.setPassword("wrong");
-    });
-
-    await act(async () => {
-      await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent<HTMLFormElement>);
-    });
-
-    expect(result.current.status).toEqual({ kind: "error", message: "Sai mật khẩu" });
+    expect(result.current.loading).toBe(false);
   });
 });

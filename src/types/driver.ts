@@ -77,6 +77,8 @@ export interface ScheduleTrip {
   passengerCapacity?: number;
   inspectionExpiresOn?: string;
   vehicleStatus?: string;
+  /** Số phút trễ so với giờ khởi hành dự kiến (chỉ khi đã trễ thực tế). */
+  lateMinutes?: number;
 }
 
 export interface DriverTripStatusResponse {
@@ -161,50 +163,4 @@ export interface UpdateDriverProfileRequest {
   licenseNumber?: string;
   licenseClass?: string;
   licenseExpiresOn?: string;
-}
-
-export interface DriverVehicleResponse {
-  id: string;
-  companyId: string;
-  plateNumber: string;
-  vehicleModel: string;
-  passengerCapacity: number;
-  inspectionExpiresOn: string;
-  vehicleType: string;
-  manufacturingYear: number;
-  fuelType: string;
-  color: string;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface DriverVehicleDocument {
-  id: string;
-  type: string;
-  documentNumber: string;
-  issuer: string;
-  description: string;
-  issuedOn: string;
-  expiresOn: string;
-  status: string;
-  updatedAt: string;
-}
-
-export interface DriverVehicleRecentTrip {
-  trip: {
-    id: string;
-    tripCode: string;
-    status: string;
-    routeName?: string;
-    departureAt?: string;
-    expectedArrivalAt?: string;
-  };
-  vehicle: {
-    id: string;
-    plateNumber: string;
-  };
-  assignmentStatus: string;
-  passengerCount: number;
-  passengers: unknown[];
 }

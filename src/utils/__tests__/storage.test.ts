@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+
 import {
   clearAll,
   getItem,
@@ -10,31 +11,31 @@ import {
   STORAGE_KEYS,
 } from "../storage";
 
-describe("storage utilities", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-  });
+describe("storage helper (driver)", () => {
+  beforeEach(() => window.localStorage.clear());
 
-  it("reads, writes, and removes string keys safely", () => {
-    expect(isStorageAvailable()).toBe(true);
-    setItem(STORAGE_KEYS.accessToken, "tok-123");
-    expect(getItem(STORAGE_KEYS.accessToken)).toBe("tok-123");
-
+  it("đọc/ghi/xoá chuỗi", () => {
+    setItem(STORAGE_KEYS.accessToken, "abc");
+    expect(getItem(STORAGE_KEYS.accessToken)).toBe("abc");
     removeItem(STORAGE_KEYS.accessToken);
     expect(getItem(STORAGE_KEYS.accessToken)).toBeNull();
   });
 
-  it("handles JSON serialization and corrupt payloads", () => {
-    setJSON("prefs", { remember: true, count: 3 });
-    expect(getJSON<{ remember: boolean; count: number }>("prefs")).toEqual({
-      remember: true,
-      count: 3,
-    });
+  it("getJSON trả null khi rỗng hoặc JSON hỏng", () => {
+    expect(getJSON(STORAGE_KEYS.user)).toBeNull();
+    setItem(STORAGE_KEYS.user, "not-json");
+    expect(getJSON(STORAGE_KEYS.user)).toBeNull();
+    setJSON(STORAGE_KEYS.user, { name: "A" });
+    expect(getJSON(STORAGE_KEYS.user)).toEqual({ name: "A" });
+  });
 
-    setItem("bad_json", "{broken");
-    expect(getJSON("bad_json")).toBeNull();
-
+  it("clearAll xoá toàn bộ storage", () => {
+    setItem("x", "1");
     clearAll();
-    expect(getJSON("prefs")).toBeNull();
+    expect(getItem("x")).toBeNull();
+  });
+
+  it("isStorageAvailable true trong jsdom", () => {
+    expect(isStorageAvailable()).toBe(true);
   });
 });

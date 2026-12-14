@@ -1,30 +1,33 @@
-import path from "node:path";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tsconfigPaths from "vite-tsconfig-paths";
-import { defineConfig } from "vitest/config";
+import path from "node:path";
 
 export default defineConfig({
-  plugins: [react(), tsconfigPaths()],
+  plugins: [tsconfigPaths(), react()],
+  resolve: {
+    alias: {
+      "@": path.resolve(process.cwd(), "src"),
+      "next/navigation": path.resolve(
+        process.cwd(),
+        "src/test/mocks/next-navigation.ts"
+      ),
+    },
+  },
   test: {
     environment: "jsdom",
     globals: true,
     setupFiles: ["src/test/setup.ts"],
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
-    exclude: ["node_modules", ".next"],
+    include: ["src/**/*.test.{ts,tsx}"],
+    exclude: ["node_modules/**", ".next/**", "tests/e2e/**"],
+    restoreMocks: true,
+    unstubGlobals: true,
+    env: { TZ: "Asia/Ho_Chi_Minh" },
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/test/**", "src/**/*.test.{ts,tsx}", "src/types/**"],
-    },
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-      "next/navigation": path.resolve(
-        __dirname,
-        "./src/test/mocks/next-navigation.ts"
-      ),
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**"],
     },
   },
 });

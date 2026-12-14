@@ -1,5 +1,4 @@
 export const LOGIN_PATH = "/dang-nhap";
-export const FORBIDDEN_PATH = "/khong-co-quyen";
 
 export function safeRedirectPath(
   value: string | null | undefined,
@@ -12,6 +11,7 @@ export function safeRedirectPath(
   if (!path.startsWith("/")) return fallback;
   if (path.startsWith("//")) return fallback;
   if (path.startsWith("/\\")) return fallback;
+  if (/[\u0000-\u001f\u007f]/.test(path)) return fallback;
   if (path === LOGIN_PATH || path.startsWith(`${LOGIN_PATH}?`)) {
     return fallback;
   }

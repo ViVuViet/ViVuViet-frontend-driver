@@ -51,6 +51,7 @@ export interface Passenger {
   status: PassengerStatus;
   paid: boolean;
   amount: number;
+  fareAmount: number;
   fare: string;
   paymentMethod: string;
   pickup: string;
@@ -86,47 +87,12 @@ export interface OperateTrip {
   from: string;
   to: string;
   status: string;
+  tripStatus: string;
   vehicle: string;
   progress: OperateProgress;
   summary: SummaryItem[];
   passengers: Passenger[];
   stops: RouteStop[];
-}
-
-export interface VehicleSpec {
-  label: string;
-  value: string;
-}
-
-export interface Vehicle {
-  name: string;
-  plate: string;
-  status: string;
-  specs: VehicleSpec[];
-}
-
-export interface VehicleDocument {
-  id: string;
-  name: string;
-  detail: string;
-  valid: boolean;
-  expiry: string;
-}
-
-export interface VehicleTrip {
-  id: string;
-  route: string;
-  time: string;
-  success: boolean;
-}
-
-export interface VehiclePageData {
-  vehicle: Vehicle;
-  documentsUpdatedAt: string;
-  documents: VehicleDocument[];
-  trips: VehicleTrip[];
-  adminNote: string;
-  tipNote: string;
 }
 
 export type ProfileBadge = "sky" | "green";

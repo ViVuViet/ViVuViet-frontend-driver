@@ -67,19 +67,15 @@ export function startOfWeek(dateKey: string): string {
 }
 
 export function formatShortDate(dateKey: string): string {
-  const parts = dateKey.split("-");
-  if (parts.length !== 3 || !parts[1] || !parts[2]) return "--/--";
+  const [, month, day] = dateKey.split("-");
 
-  return `${parts[2]}/${parts[1]}`;
+  return `${day}/${month}`;
 }
 
 export function formatLongDate(dateKey: string): string {
-  const parts = dateKey.split("-");
-  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
-    return "--/--/----";
-  }
+  const [year, month, day] = dateKey.split("-");
 
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return `${day}/${month}/${year}`;
 }
 
 export function formatWeekRange(weekStart: string): string {
@@ -121,6 +117,8 @@ export function mapTripStatus(
       return "hoan-thanh";
     case "CANCELLED":
       return "da-huy";
+    case "TERMINATED":
+      return "da-huy";
     default:
       break;
   }
@@ -138,6 +136,40 @@ export function mapTripStatus(
       return "da-huy";
     default:
       return "khac";
+  }
+}
+
+/* Suy ra trạng thái phân công hiển thị từ trạng thái chuyến + phân công. */
+export function assignmentFromStatus(trip: Trip): string {
+  if (trip.driverTripStatus === "IN_PROGRESS" || trip.status === "dang-chay") {
+    return "IN_PROGRESS";
+  }
+
+  if (trip.driverTripStatus === "COMPLETED" || trip.status === "hoan-thanh") {
+    return "COMPLETED";
+  }
+
+  if (trip.driverTripStatus === "CANCELLED" || trip.status === "da-huy") {
+    return "REJECTED";
+  }
+
+  if (trip.driverTripStatus === "TERMINATED") {
+    return "REJECTED";
+  }
+
+  if (trip.assignmentStatus) return trip.assignmentStatus;
+
+  switch (trip.status) {
+    case "chua-nhan":
+      return "ASSIGNED";
+    case "da-nhan":
+      return "ACCEPTED";
+    case "chuan-bi":
+      return "PREPARING";
+    case "co-mat":
+      return "ARRIVED";
+    default:
+      return "";
   }
 }
 
@@ -159,6 +191,7 @@ export function scheduleTripToTrip(trip: ScheduleTrip): Trip {
     tripCode: trip.tripCode,
     assignmentStatus: trip.assignmentStatus,
     driverTripStatus: trip.tripStatus,
+    lateMinutes: trip.lateMinutes,
   };
 }
 

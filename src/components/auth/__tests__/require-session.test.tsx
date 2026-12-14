@@ -1,72 +1,115 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
-import { useSessionStore } from "@/global-states/session-store";
-import { mockRouter, resetMockNavigation, setMockNavigationState } from "@/test/mocks/next-navigation";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { RequireSession } from "../require-session";
 
-describe("RequireSession", () => {
+const { mockUseRequireSession } = vi.hoisted(() => ({
+  mockUseRequireSession: vi.fn(),
+}));
+
+vi.mock("@/hooks/use-require-session", () => ({
+  useRequireSession: mockUseRequireSession,
+}));
+
+const USER = { id: "u1", name: "Nguyễn Văn Tài" };
+
+function mockState(overrides: Record<string, unknown>) {
+  mockUseRequireSession.mockReturnValue({
+    hydrated: true,
+    user: USER,
+    access: {
+      me: null,
+      denial: null,
+      retry: vi.fn(),
+      status: "ready",
+    },
+    ...overrides,
+  });
+}
+
+function renderGuarded() {
+  return render(
+    <RequireSession>
+      <p>Nội dung được bảo vệ</p>
+    </RequireSession>,
+  );
+}
+
+describe("RequireSession — cổng kiểm tra phiên", () => {
   beforeEach(() => {
-    resetMockNavigation();
-    useSessionStore.setState({ user: null, ready: false, readyWithUser: false });
+    mockUseRequireSession.mockReset();
   });
 
-  it("redirects unauthenticated user to /dang-nhap with next param once ready", () => {
-    setMockNavigationState({ pathname: "/xe" });
-    useSessionStore.setState({ user: null, ready: true, readyWithUser: false });
+  it("chưa hydrate: hiện màn tải, không render nội dung", () => {
+    mockState({ hydrated: false, user: null });
 
-    const { container } = render(
-      <RequireSession>
-        <div>Secret</div>
-      </RequireSession>
-    );
+    renderGuarded();
+
+    expect(screen.getByText("Đang tải phiên đăng nhập...")).toBeInTheDocument();
+    expect(screen.queryByText("Nội dung được bảo vệ")).not.toBeInTheDocument();
+  });
+
+  it("không có user: không render gì (hook tự điều hướng)", () => {
+    mockState({ user: null });
+
+    const { container } = renderGuarded();
 
     expect(container).toBeEmptyDOMElement();
-    expect(mockRouter.replace).toHaveBeenCalledWith("/dang-nhap?next=%2Fxe");
   });
 
-  it("redirects user without required permission to /khong-co-quyen", () => {
-    setMockNavigationState({ pathname: "/xe" });
-    useSessionStore.setState({
-      ready: true,
-      readyWithUser: true,
-      user: {
-        id: "u2",
-        identifier: "cust@vivu.vn",
-        name: "Cust",
-        roles: ["customer"],
-        permissions: ["profile:read"],
+  it("đang kiểm tra quyền: hiện màn tải", () => {
+    mockState({ access: { status: "loading", me: null, denial: null, retry: vi.fn() } });
+
+    renderGuarded();
+
+    expect(screen.getByText("Đang tải phiên đăng nhập...")).toBeInTheDocument();
+    expect(screen.queryByText("Nội dung được bảo vệ")).not.toBeInTheDocument();
+  });
+
+  it("bị từ chối: hiện AccessDenied với lý do", () => {
+    mockState({
+      access: {
+        status: "denied",
+        me: null,
+        denial: { reason: "no-driver", message: "Tài khoản không phải tài xế." },
+        retry: vi.fn(),
       },
     });
 
-    render(
-      <RequireSession>
-        <div>Vehicle</div>
-      </RequireSession>
-    );
+    renderGuarded();
 
-    expect(mockRouter.replace).toHaveBeenCalledWith("/khong-co-quyen");
+    expect(
+      screen.getByRole("heading", { name: "Không có quyền truy cập" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Tài khoản không phải tài xế.")).toBeInTheDocument();
+    expect(screen.queryByText("Nội dung được bảo vệ")).not.toBeInTheDocument();
   });
 
-  it("renders protected children for authorized driver", () => {
-    setMockNavigationState({ pathname: "/xe" });
-    useSessionStore.setState({
-      ready: true,
-      readyWithUser: true,
-      user: {
-        id: "u1",
-        identifier: "tx@vivu.vn",
-        name: "Driver",
-        roles: ["driver"],
-        permissions: ["vehicle:read"],
-      },
+  it("lỗi kiểm tra quyền: hiện thử lại và gọi access.retry", async () => {
+    const user = userEvent.setup();
+    const retry = vi.fn();
+    mockState({
+      access: { status: "error", me: null, denial: null, retry },
     });
 
-    render(
-      <RequireSession>
-        <div>Vehicle Cockpit</div>
-      </RequireSession>
-    );
+    renderGuarded();
 
-    expect(screen.getByText("Vehicle Cockpit")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: "Không kiểm tra được quyền truy cập",
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Thử lại" }));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("hợp lệ: render nội dung con", () => {
+    mockState({});
+
+    renderGuarded();
+
+    expect(screen.getByText("Nội dung được bảo vệ")).toBeInTheDocument();
   });
 });
