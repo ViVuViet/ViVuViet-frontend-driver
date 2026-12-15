@@ -1,6 +1,6 @@
 # Test plan — Vi Vu Việt Tài xế (ViVuViet-frontend-driver) — Cổng tài xế
 
-> Theo `TESTS-AGENTS.MD`. Đã triển khai + chạy **Vitest** (functional + integration +
+> Theo quy ước kỹ thuật và kiểm thử của dự án. Đã triển khai + chạy **Vitest** (functional + integration +
 > UI component). Kết quả thực thi hiện tại (`npm run test`): **56 file / 404 case pass 100%**
 > (0 fail; `BUG-DRV-01..19` đã sửa kèm test hồi quy trong `BUGS.md`).
 
@@ -25,8 +25,8 @@
 
 ## 2. Tham chiếu
 
-- `AGENTS.md` + `.agents/api-structure.md` (endpoint `src/api/<domain>/api`).
-- `TESTS-AGENTS.MD` §0, §4, §5, §6 (bản đồ bug).
+- [Kiến trúc hệ thống](../ARCHITECTURE.md) và quy ước kỹ thuật và kiểm thử của dự án (endpoint `src/api/<domain>/api`).
+- [Báo cáo lỗi & test hồi quy](../../BUGS.md) (bản đồ bug).
 - Kiểu `src/types/*`; route `dang-nhap`, `(main)`, `(driver)/*`.
 
 ## 3. Rủi ro & ưu tiên
@@ -48,7 +48,7 @@
 
 ## 5. Chiến lược
 
-- `utils`/`lib`: boundary + error + dữ liệu xấu (ưu tiên ★ của TESTS-AGENTS).
+- `utils`/`lib`: boundary + error + dữ liệu xấu (ưu tiên ★ theo quy ước kiểm thử của dự án).
 - `lib/auth/session`: integration với store + queryClient + MSW (DRIVER/non-DRIVER/network).
 - API: envelope, 401 refresh retry 1 lần, refresh fail, đồng thời.
 - UI: RTL cho `Icon` (20 icon) và `AccessDenied` (đăng xuất thật qua MSW).

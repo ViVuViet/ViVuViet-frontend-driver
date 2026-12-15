@@ -4,7 +4,7 @@ Chạy `npm run test`: **404/404 case pass** (56 file). **Không còn case
 `it.fails`** — mọi test hồi quy của các bug dưới đây đang xanh, phủ đúng hành vi
 đã sửa.
 
-Quy trình theo `TESTS-AGENTS.MD` §0.2: đọc code → kết luận **code sai** → giữ
+Quy trình: đọc code → kết luận **code sai** → giữ
 test làm bằng chứng + regression → sửa code cho khớp hợp đồng.
 
 > **BUG-DRV-01..09 đã được fix** (DRV-06..09 trong lần trước). Bằng chứng code:
@@ -176,7 +176,7 @@ triệt để, kèm test hồi quy.
   (`src/lib/driver/operate.ts:96`) — biểu thức dư, nên rút gọn.
 - `listTripsAPI` ghép chi tiết cho **mọi** chuyến trong danh sách
   (`src/api/driver/trips/api/list-trips.ts:18-33`) — N+1 khi list dài; xem
-  `AGENTS.md §6.4` (chỉ ghép cho trang đang hiển thị / dùng cache).
+  quy ước tối ưu hiệu năng API (chỉ ghép cho trang đang hiển thị / dùng cache).
 - `ho-so/_utils/profile.ts:25` in "Ngày hết hạn" GPLX dạng ISO thô
   (`2027-05-01`) thay vì `dd/mm/yyyy`.
 - `use-operate-trip.ts` `runAction` không tự chặn double-tap cùng action (chỉ
