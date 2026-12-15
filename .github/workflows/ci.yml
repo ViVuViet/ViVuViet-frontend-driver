@@ -14,6 +14,7 @@ jobs:
 
     env:
       TZ: Asia/Ho_Chi_Minh
+      NEXT_PUBLIC_API_URL: https://vivuviet-backend-abq6.onrender.com
       NEXT_PUBLIC_API_BASE_URL: https://vivuviet-backend-abq6.onrender.com
 
     steps:
@@ -28,6 +29,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Generate Next.js route types
+        run: npx next typegen
 
       - name: Typecheck
         run: npx tsc --noEmit
