@@ -1,28 +1,16 @@
 # Bug report — Vi Vu Việt Tài xế (ViVuViet-frontend-driver)
 
-Chạy `npm run test`: **61 file / 432 case pass** sau khi merge FE-P06 (R3
-20:37 ngày 21/12/2026, `temp/v4-log/R3-test-fe-driver.log`); tại thời điểm commit
-docs R2 (W-LOC-06, 16:51) là **416/416 case pass** (58 file). **Không còn case
-`it.fails`** — mọi test hồi quy của các bug dưới đây đang xanh, phủ đúng hành vi
-đã sửa.
+Chạy `npm run test`: **61 file / 432 case pass** (cập nhật 21/12/2026; **không còn case `it.fails`** — mọi test hồi quy của các bug dưới đây đều xanh, phủ đúng hành vi đã sửa).
 
 Quy trình: đọc code → kết luận **code sai** → giữ
 test làm bằng chứng + regression → sửa code cho khớp hợp đồng.
 
-> **Trạng thái R2 (21/12/2026):**
+> **Trạng thái V4 (21/12/2026):**
 > - `BUG-DRV-01..19` — FIXED & LOCKED từ các lần trước (bảng hồi quy:
 >   [`docs/testing/regression-checklist.md`](docs/testing/regression-checklist.md)).
-> - `BUG-DRV-20` logout mất phiên refresh — **FIXED** (W-LOC-03/04/05 của Lê
->   Quang Lộc trên `v4/loc-fix-driver`: normalize `NEXT_PUBLIC_API_BASE_URL`
->   FE-4; logout gửi `wsRequest.refreshToken`; commit bổ sung `dc8323a` —
->   ngoài kế hoạch, đã ghi deviation — giữ gọi API blacklist access token khi
->   mất refresh token) + test FE-P05 (`logout.test.ts`, `base-env.test.ts`,
->   `session.test.ts`).
-> - `BUG-DRV-21` báo sự cố nuốt lỗi — **FIXED** (W-DUONG-04 của Vũ Hoàng
->   Dương trên `v4/duong-fix-incident`: modal hiện lỗi `role="alert"`, giữ
->   form, không nuốt lỗi) + test FE-P06 theo W-DUONG-05 (cùng nhánh, commit
->   ngay sau W-DUONG-04 — docs này đi trước theo thứ tự R2, deviation đã ghi).
-> - `BUG-DRV-22..24` — audit còn treo, theo dõi ở bước sau.
+> - `BUG-DRV-20` logout mất phiên refresh — **FIXED** (chuẩn hóa `NEXT_PUBLIC_API_BASE_URL`, logout gửi `wsRequest.refreshToken` và vẫn gọi API blacklist access token khi không có refresh token) + regression tests (`logout.test.ts`, `base-env.test.ts`, `session.test.ts`).
+> - `BUG-DRV-21` báo sự cố nuốt lỗi — **FIXED** (nhánh `v4/duong-fix-incident`: modal hiện lỗi `role="alert"`, giữ form, không nuốt lỗi) + `3` file test hồi quy (`use-operate-trip.incident.test.ts`, `incident-modal.error.test.tsx`, `use-dieu-hanh-page.incident.test.tsx`).
+> - `BUG-DRV-22..24` — ghi nhận qua audit, theo dõi ở bước sau.
 
 > **BUG-DRV-01..09 đã được fix** (DRV-06..09 trong lần trước). Bằng chứng code:
 > - BUG-DRV-01 `maskPhone` — `src/utils/format.ts:47-58`.
@@ -143,17 +131,16 @@ triệt để, kèm test hồi quy.
   body; `AuthServiceImpl.logout` chỉ revoke `AuthSession` khi có `refreshToken`,
   còn lại chỉ blacklist access token. FE bỏ trống body ⇒ refresh token cũ vẫn
   mint được access token mới nếu bị đánh cắp.
-- **Đã fix (W-LOC-04, Lê Quang Lộc)**: `logoutAPI(refreshToken?)` gửi
+- **Đã fix (Lê Quang Lộc):** `logoutAPI(refreshToken?)` gửi
   `wrapRequest({ refreshToken })` khi có token; `logoutRequest` đọc token từ
-  storage của session store — còn access token (kể cả mất refresh token) vẫn
-  gọi API để blacklist access token (commit bổ sung `dc8323a`, ngoài kế hoạch,
-  deviation đã ghi), không còn token nào thì bỏ qua gọi API; API lỗi vẫn clear
+  storage của session store — còn access token (kể cả thiếu refresh token) vẫn
+  gọi API để blacklist access token (commit `dc8323a`), không còn token nào thì bỏ qua gọi API; API lỗi vẫn clear
   phiên + cache `/me` (`src/lib/auth/session.ts`).
-- **Test hồi quy (FE-P05)**: `src/api/auth/api/__tests__/logout.test.ts` (4 case —
+- **Test hồi quy (`BUG-DRV-20` & `F-15`):** `src/api/auth/api/__tests__/logout.test.ts` (4 case —
   assert body `wsRequest.refreshToken`),
   `src/lib/auth/__tests__/session.test.ts` (nhóm `logoutRequest` — 4 case,
   gồm 1 case của `dc8323a`), `src/api/client/__tests__/base-env.test.ts`
-  (5 case env, kèm fix FE-4/F-15).
+  (5 case env, chuẩn hóa `NEXT_PUBLIC_API_BASE_URL`).
 
 ### BUG-DRV-21 — "Báo sự cố" ở màn Điều hành nuốt lỗi im lặng
 
@@ -164,25 +151,21 @@ triệt để, kèm test hồi quy.
 - **Thực vs mong đợi**: `reportIncidentAPI` lỗi → modal đứng im, tài xế không
   biết vì sao, nội dung đã nhập bị mất. Mong đợi: lỗi hiện trên modal
   (`role="alert"`), giữ nội dung form, chỉ đóng/reset khi thành công.
-- **Trạng thái**: **FIXED** (W-DUONG-04, Vũ Hoàng Dương, nhánh
-  `v4/duong-fix-incident` — merge vào main sau docs này theo kế hoạch R2;
-  test FE-P06 theo ở W-DUONG-05 ngay sau trên cùng nhánh). Phạm vi fix: `runAction`/`submitIncident` ở
+- **Trạng thái**: **FIXED** (Vũ Hoàng Dương, nhánh `v4/duong-fix-incident`, đã merge vào `main`). Phạm vi fix: `runAction`/`submitIncident` ở
   `use-operate-trip.ts` trả kết quả (`boolean`) và ném lỗi ra ngoài — không nuốt
   lỗi; `submitIncident` KHÔNG đóng modal khi API lỗi; `IncidentModal` nhận
   `error`/`submitting`, hiện lỗi bằng `role="alert"`, giữ nguyên nội dung form,
   disable nút Gửi khi đang submitting, chỉ reset/đóng khi thành công.
-- **Test hồi quy (FE-P06 — W-DUONG-05, commit ngay sau W-DUONG-04 trên cùng
-  nhánh, trước khi docs này merge)**: 3 file —
-  `src/app/(driver)/dieu-hanh/_hooks/__tests__/use-operate-trip.incident.test.ts`
-  (hook `useOperateTrip`: `reportIncidentAPI` lỗi → ném lỗi, giữ trạng thái
+- **Test hồi quy (`BUG-DRV-21`):** 3 file —
+  `src/app/(driver)/dieu-hanh/_hooks/__tests__/use-operate-trip.incident.test.ts` (`4` case —
+  hook `useOperateTrip`: `reportIncidentAPI` lỗi → ném lỗi, giữ trạng thái
   `isMutating("incident")` tắt sau khi xong; thành công trả `true`),
-  `src/app/(driver)/dieu-hanh/_components/__tests__/incident-modal.error.test.tsx`
-  (modal nhận `error`/`submitting`: `role="alert"`, giữ nội dung form, disable
+  `src/app/(driver)/dieu-hanh/_components/__tests__/incident-modal.error.test.tsx` (`8` case —
+  modal nhận `error`/`submitting`: `role="alert"`, giữ nội dung form, disable
   nút Gửi khi submitting, xóa form chỉ khi gửi thành công) và
-  `src/app/(driver)/dieu-hanh/_hooks/__tests__/use-dieu-hanh-page.incident.test.tsx`
-  (page-level: lỗi API → modal còn mở + có lỗi, form giữ nguyên; thành công →
-  modal đóng + form reset; thử lại gọi lại 1 lần). File test thứ 3 thêm để đủ
-  quy tắc E.4 (≥3 file test/commit) — deviation đã ghi.
+  `src/app/(driver)/dieu-hanh/_hooks/__tests__/use-dieu-hanh-page.incident.test.tsx` (`4` case —
+  page-level: lỗi API → modal còn mở + có lỗi, form giữ nguyên; thành công →
+  modal đóng + form reset; thử lại gọi lại 1 lần).
   Modal ở màn chi tiết chuyến (`chuyen/`) giữ nguyên hợp đồng BUG-DRV-07
   (reset ngay khi gửi) — hai bản hook độc lập, không ảnh hưởng nhau.
 

@@ -1,6 +1,6 @@
 # Báo Cáo Thực Thi Kiểm Thử — FE Cổng Tài xế (`ViVuViet-frontend-driver`)
 
-- **Ngày thực thi:** 21/12/2026 (chạy R2 — cập nhật từ báo cáo 14/12/2026)
+- **Ngày thực thi:** 21/12/2026 (cập nhật V4 — mốc trước đó: 14/12/2026)
 - **Môi trường:** Next.js 16.4.5, React 19.3.0, TypeScript 5, Vitest 3.2.7 + React Testing Library + MSW (`jsdom`, `TZ=Asia/Ho_Chi_Minh`)
 - **Lệnh kiểm chứng tự động:** `npm run test` (tương đương `TZ=Asia/Ho_Chi_Minh npx vitest run`)
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-driver.pages.dev/
@@ -12,17 +12,11 @@
 | Tầng kiểm thử | Số file | Tổng ca | Pass | Fail | Skipped | Tỷ lệ |
 |---|---:|---:|---:|---:|---:|---:|
 | **Functional Test** | 27 | 199 | 199 | 0 | 0 | 100% |
-| **UI Test** | 14 | 111 | 111 | 0 | 0 | 100% |
-| **Integration Test** | 17 | 106 | 106 | 0 | 0 | 100% |
-| **TỔNG CỘNG** | **58** | **416** | **416** | **0** | **0** | **100%** |
+| **UI Test** | 15 | 119 | 119 | 0 | 0 | 100% |
+| **Integration Test** | 19 | 114 | 114 | 0 | 0 | 100% |
+| **TỔNG CỘNG** | **61** | **432** | **432** | **0** | **0** | **100%** |
 
-> So với báo cáo 14/12/2026 (56 file / 404 case): thêm 2 file test mới cho
-> FE-P05 (`base-env.test.ts` 5 case — env API, `logout.test.ts` 4 case —
-> BUG-DRV-20) và +3 case logout trong `session.test.ts` (9 → 12). Bộ FE-P06
-> (BUG-DRV-21 — W-DUONG-04 fix mã, W-DUONG-05 thêm 3 file test) nằm trên nhánh
-> `v4/duong-fix-incident` và **chưa** vào main tại thời điểm đo 58/416 này; sau
-> khi merge sẽ cộng thêm 3 file test. Commit docs R2 (W-LOC-06) đi trước nhánh
-> fix/test theo thứ tự R2 — deviation đã ghi trong biên bản phạm vi.
+> So với mốc 14/12/2026 (`56` file / `404` case): bổ sung `5` file và `+28` case trong đợt V4 gồm `base-env.test.ts` (`5`), `logout.test.ts` (`4`), `+3` case logout trong `session.test.ts` (`9 → 12`) cho `BUG-DRV-20`/`F-15`, cùng `3` file test cho `BUG-DRV-21` (`incident-modal.error.test.tsx` `8`, `use-dieu-hanh-page.incident.test.tsx` `4`, `use-operate-trip.incident.test.ts` `4`).
 
 ---
 
@@ -30,21 +24,21 @@
 
 | Hạng mục | Lệnh / Phạm vi | Kết quả | Chi tiết |
 |---|---|---|---|
-| **Automated Tests (Vitest)** | `npm run test` (`TZ=Asia/Ho_Chi_Minh npx vitest run`) | **PASS** | **58/58 files** · **416/416 cases pass** (`0` fail, `0` skipped) |
+| **Automated Tests (Vitest)** | `npm run test` (`TZ=Asia/Ho_Chi_Minh npx vitest run`) | **PASS** | **61/61 files** · **432/432 cases pass** (`0` fail, `0` skipped) |
 | **Route Typegen & TypeScript** | `npx next typegen && npx tsc --noEmit` | **PASS** | 0 lỗi kiểu tĩnh (exit code `0`) |
 | **ESLint** | `npm run lint` | **PASS** | 0 errors, 0 warnings |
 | **Production Static Build** | `npx next build --webpack` | **PASS** | Xuất sạch 9/9 static routes (`out/`) phục vụ Cloudflare Pages |
-| **Regression Coverage** | Đối chiếu [`BUGS.md`](../../BUGS.md) & [`regression-checklist.md`](./regression-checklist.md) | **PASS** | `BUG-DRV-01..21` đã sửa — `BUG-DRV-01..20` khóa hồi quy 100%, `BUG-DRV-21` sửa bởi W-DUONG-04, test FE-P06 ở W-DUONG-05 (cùng nhánh `v4/duong-fix-incident`, merge sau docs này); còn lại audit `BUG-DRV-22..24` theo dõi ở `BUGS.md` |
+| **Regression Coverage** | Đối chiếu [`BUGS.md`](../../BUGS.md) & [`regression-checklist.md`](./regression-checklist.md) | **PASS** | Toàn bộ `BUG-DRV-01..21` đã sửa và khóa hồi quy `100%`; còn lại audit `BUG-DRV-22..24` theo dõi ở `BUGS.md` |
 | **Live Cloudflare Pages + Render BE** | `https://vivuviet-frontend-driver.pages.dev/` ↔ `vivuviet-backend-abq6.onrender.com` | **PASS** | HTTP `200 OK`, kết nối API thực tế qua Render Swagger / CORS ổn định |
 
 ---
 
-## 3. Chi tiết thực thi từng file kiểm thử (58 files / 416 cases)
+## 3. Chi tiết thực thi từng file kiểm thử (61 files / 432 cases)
 
 | # | Tầng | File kiểm thử | Số ca | Pass | Fail | Thời gian (ms) | Trạng thái |
 |---|---|---|---:|---:|---:|---:|---|
 | 1 | Functional | `src/api/__tests__/client-base.test.ts` | 4 | 4 | 0 | 5 | PASS |
-| 2 | Functional | `src/api/client/__tests__/base-env.test.ts` **(mới — FE-P05)** | 5 | 5 | 0 | 9 | PASS |
+| 2 | Functional | `src/api/client/__tests__/base-env.test.ts` | 5 | 5 | 0 | 9 | PASS |
 | 3 | Functional | `src/api/__tests__/types.test.ts` | 5 | 5 | 0 | 4 | PASS |
 | 4 | Functional | `src/api/driver/__tests__/errors-boundaries.test.ts` | 6 | 6 | 0 | 7 | PASS |
 | 5 | Functional | `src/api/driver/__tests__/errors.test.ts` | 4 | 4 | 0 | 4 | PASS |
@@ -86,7 +80,7 @@
 | 41 | UI | `src/components/ui/icon/__tests__/icon.test.tsx` | 2 | 2 | 0 | 56 | PASS |
 | 42 | Integration | `src/api/__tests__/interceptor.test.ts` | 8 | 8 | 0 | 154 | PASS |
 | 43 | Integration | `src/api/__tests__/method.test.ts` | 6 | 6 | 0 | 81 | PASS |
-| 44 | Integration | `src/api/auth/api/__tests__/logout.test.ts` **(mới — FE-P05/BUG-DRV-20)** | 4 | 4 | 0 | 12 | PASS |
+| 44 | Integration | `src/api/auth/api/__tests__/logout.test.ts` **(BUG-DRV-20)** | 4 | 4 | 0 | 12 | PASS |
 | 45 | Integration | `src/api/driver/profile/api/__tests__/profile-endpoints.test.ts` | 10 | 10 | 0 | 68 | PASS |
 | 46 | Integration | `src/api/driver/trips/api/__tests__/endpoints.test.ts` | 16 | 16 | 0 | 140 | PASS |
 | 47 | Integration | `src/app/(driver)/dieu-hanh/_hooks/__tests__/use-dieu-hanh-page.test.tsx` | 6 | 6 | 0 | 481 | PASS |
@@ -101,37 +95,9 @@
 | 56 | Integration | `src/hooks/__tests__/use-require-session.test.tsx` | 3 | 3 | 0 | 144 | PASS |
 | 57 | Integration | `src/lib/auth/__tests__/session-boundaries.test.ts` | 8 | 8 | 0 | 110 | PASS |
 | 58 | Integration | `src/lib/auth/__tests__/session.test.ts` (+3 case logout BUG-DRV-20) | 12 | 12 | 0 | 108 | PASS |
-
----
-
-## 3bis. Chạy R2 (21/12/2026) — cổng chất lượng trước merge docs W-LOC-06
-
-| Bước | Lệnh | Kết quả | Ghi chú |
-|---|---|---|---|
-| 1 | `npm test -- --run` | **PASS — 58/58 files, 416/416 cases** (0 fail, 0 skip) | đo lúc 16:51 ngày 21/12/2026 trên `v4/loc-docs`, toàn repo; đúng trạng thái trước merge FE-P06 |
-| 2 | `npx tsc --noEmit` | **PASS** — exit 0, không lỗi kiểu tĩnh | chạy sau khi docs đồng bộ BUG-DRV-20/21 |
-| 3 | `npm run lint` | **PASS** — exit 0, 0 errors, 0 warnings | |
-| 4 | `npm run build` | **PASS** — `✓ Compiled successfully in 1446ms`, `Generating static pages using 7 workers (9/9) in 716ms` | static export `out/` cho Cloudflare Pages |
-
-> Thứ tự merge R2: docs này (W-LOC-06) → fix BUG-DRV-21 (W-DUONG-04) → test
-> FE-P06 (W-DUONG-05). Bộ FE-P06 cộng thêm 3 file test (hook, modal, page-level
-> theo W-DUONG-05) — bảng §3 và các tổng ở §1/§2 của docs này đúng tại thời
-> điểm commit và không sửa lại sau merge (deviation đã ghi ở biên bản phạm vi
-> R2); số liệu sau merge nằm ở log R2-test-fe-driver.log.
-
----
-
-## 3quater. Chạy R3 (21/12/2026 20:37) — sau merge FE-P06 (`400757f`)
-
-| Bước | Lệnh | Kết quả |
-|---|---|---|
-| 1 | `npm run test` | **PASS — 61/61 files, 432/432 cases** (0 fail, 0 skip; 58/416 → +3 file / +16 case của FE-P06) |
-| 2 | `npx tsc --noEmit` | **PASS** — exit 0 |
-| 3 | `npm run lint` | **PASS** — exit 0 |
-| 4 | `npm run build` | **PASS** — `✓ Compiled successfully in 408ms`, `9/9` static routes (`out/`) |
-
-Bằng chứng: `temp/v4-log/R3-test-fe-driver.log`, `temp/v4-test-measure.json`
-(`frontend.driver`). Bảng §1/§3 ở trên giữ nguyên số 58/416 tại thời điểm commit docs R2.
+| 59 | UI | `src/app/(driver)/dieu-hanh/_components/__tests__/incident-modal.error.test.tsx` | 8 | 8 | 0 | 3019 | PASS |
+| 60 | Integration | `src/app/(driver)/dieu-hanh/_hooks/__tests__/use-dieu-hanh-page.incident.test.tsx` | 4 | 4 | 0 | 662 | PASS |
+| 61 | Integration | `src/app/(driver)/dieu-hanh/_hooks/__tests__/use-operate-trip.incident.test.ts` | 4 | 4 | 0 | 587 | PASS |
 
 ---
 
