@@ -17,7 +17,7 @@ Tài liệu này ánh xạ toàn bộ yêu cầu của **Cổng Tài Xế (`ViVu
 | **User Story (`US`)** | `US-XX.Y` | Câu chuyện người dùng theo từng UC |
 | **Acceptance Criteria (`AC`)** | `AC-XX.Y.Z` | Tiêu chí chấp nhận `[Happy Path]` / `[Edge Case]` |
 | **Business Rule (`BR`)** | `BR-01`..`BR-04`, `BR-13`..`BR-18` | Quy tắc nghiệp vụ phía Driver FE đồng bộ Backend |
-| **Test Case (`TC`)** | `src/**/__tests__/*.test.ts(x)` | **58 file / 416 Vitest cases** pass 100% (R2, 21/12/2026 — chi tiết [`testing/execution-report.md`](testing/execution-report.md)) |
+| **Test Case (`TC`)** | `src/**/__tests__/*.test.ts(x)` | **61 file / 432 Vitest cases** pass 100% sau merge FE-P06 (R3, 21/12/2026 — 58/416 tại R2; chi tiết [`testing/execution-report.md`](testing/execution-report.md)) |
 
 ---
 
