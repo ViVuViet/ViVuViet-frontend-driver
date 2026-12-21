@@ -123,13 +123,16 @@ export async function loginRequest(input: LoginInput): Promise<SessionUser> {
  * Đăng xuất: thu hồi token ở backend, xóa cache /me và phiên local.
  * - BUG-DRV-20: đọc refresh token từ phiên (storage của session store) và gửi
  *   kèm body để backend thu hồi phiên refresh.
- * - Thiếu token → bỏ qua gọi API (không có gì để thu hồi) nhưng vẫn clear.
- * - API lỗi → vẫn xóa cache /me và phiên local (báo ở caller nếu cần).
+ * - Còn access token (kể cả khi mất refresh token) → vẫn gọi API để backend
+ *   blacklist access token.
+ * - Không còn token nào → bỏ qua gọi API (không có gì để thu hồi) nhưng vẫn
+ *   clear; API lỗi → vẫn xóa cache /me và phiên local.
  */
 export async function logoutRequest(): Promise<void> {
   const refreshToken = getItem(STORAGE_KEYS.refreshToken);
+  const accessToken = getItem(STORAGE_KEYS.accessToken);
 
-  if (refreshToken) {
+  if (refreshToken || accessToken) {
     await logoutAPI(refreshToken).catch(() => undefined);
   }
 
