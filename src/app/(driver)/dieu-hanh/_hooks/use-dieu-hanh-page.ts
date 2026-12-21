@@ -20,6 +20,7 @@ export function useDieuHanhPage({ tripId }: { tripId: string }) {
   } = useOperateTrip({ tripId });
 
   const [incidentOpen, setIncidentOpen] = useState(false);
+  const [incidentError, setIncidentError] = useState<string | null>(null);
   const [confirmEndOpen, setConfirmEndOpen] = useState(false);
 
   useEffect(() => {
@@ -27,6 +28,12 @@ export function useDieuHanhPage({ tripId }: { tripId: string }) {
       router.replace("/lich-chay");
     }
   }, [trip?.tripStatus, router]);
+
+  /* Mở lại modal thì xoá lỗi cũ để tài xế nhập báo cáo mới sạch trạng thái. */
+  const openIncidentModal = useCallback(() => {
+    setIncidentError(null);
+    setIncidentOpen(true);
+  }, []);
 
   /*
    * Thao tác vận hành gọi API; khi lỗi phải báo cho tài xế biết (mạng/backend
@@ -87,16 +94,21 @@ export function useDieuHanhPage({ tripId }: { tripId: string }) {
   );
 
   /*
-   * Bọc submit để chỉ đóng modal khi API báo thành công. Lỗi đã chuẩn hoá ở
-   * tầng API (ApiError) nên giữ modal mở cho tài xế thử lại.
+   * BUG-DRV-21: chỉ đóng modal khi API báo thành công; khi lỗi giữ modal mở
+   * và lưu message để IncidentModal hiển thị role="alert" — không nuốt lỗi.
    */
   const submitIncident = useCallback(
     async (type: string, description: string) => {
+      setIncidentError(null);
       try {
         await submitIncidentRequest(type, description);
         setIncidentOpen(false);
-      } catch {
-        /* Giữ nguyên modal để báo lại; không có state lỗi riêng trên màn. */
+      } catch (err: unknown) {
+        setIncidentError(
+          err instanceof Error && err.message
+            ? err.message
+            : "Không gửi được báo cáo sự cố. Vui lòng thử lại."
+        );
       }
     },
     [submitIncidentRequest]
@@ -115,6 +127,8 @@ export function useDieuHanhPage({ tripId }: { tripId: string }) {
     collectPayment,
     submitIncident,
     incidentOpen,
+    incidentError,
+    openIncidentModal,
     setIncidentOpen,
     confirmEndOpen,
     setConfirmEndOpen,
