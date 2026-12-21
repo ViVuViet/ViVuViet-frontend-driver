@@ -3,7 +3,8 @@
 - **Framework:** Next.js `16.4.5` (`output: "export"`, React `19.3.0`, TypeScript, Tailwind CSS)
 - **Lệnh build:** `npm run build` (hoặc `npx next build --webpack` trong môi trường dùng proxy nội bộ cho Google Fonts)
 - **Thư mục xuất tĩnh (Cloudflare Pages):** `out/` (gồm 6 route trang + `/_not-found` + `/icon.svg` prerender tĩnh)
-- **Biến môi trường cấu hình lúc build:** `NEXT_PUBLIC_API_URL` (xem [.env.example](../.env.example), trỏ tới `https://vivuviet-backend-abq6.onrender.com` ở production)
+- **Biến môi trường cấu hình lúc build:** `NEXT_PUBLIC_API_BASE_URL` (xem [.env.example](../.env.example), trỏ tới `https://vivuviet-backend-abq6.onrender.com` ở production; tên cũ `NEXT_PUBLIC_API_URL` deprecated, còn fallback 1 phiên bản — FE-4/F-15)
+- **Thứ tự ưu tiên URL backend:** `NEXT_PUBLIC_API_BASE_URL` → `NEXT_PUBLIC_API_URL` (deprecated) → `http://localhost:8080`; dấu `/` cuối được cắt bỏ. Xem thêm README mục "Thứ tự ưu tiên biến môi trường API".
 - **Trạng thái kiểm chứng:** Exit code `0` — biên dịch thành công, kiểm tra kiểu TypeScript sạch, sinh đủ các trang tĩnh tại `out/`.
 
 ## Kết quả chạy lệnh terminal thực tế

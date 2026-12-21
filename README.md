@@ -48,8 +48,25 @@ Dự án được cấu hình xuất tĩnh (`output: "export"` và `images: { un
 - **Build output directory:** `out`
 - **Biến môi trường (Environment Variable):**
   ```env
-  NEXT_PUBLIC_API_URL=https://vivuviet-backend-abq6.onrender.com
+  NEXT_PUBLIC_API_BASE_URL=https://vivuviet-backend-abq6.onrender.com
   ```
+
+> **Lưu ý (FE-4):** tên biến chuẩn là `NEXT_PUBLIC_API_BASE_URL`. Tên cũ
+> `NEXT_PUBLIC_API_URL` đã deprecated nhưng vẫn được nhận làm fallback trong
+> 1 phiên bản (ưu tiên theo thứ tự: `NEXT_PUBLIC_API_BASE_URL` →
+> `NEXT_PUBLIC_API_URL` → `http://localhost:8080`).
+
+### Thứ tự ưu tiên biến môi trường API (FE-4/F-15)
+
+`src/api/client/base.ts` chọn URL gốc của backend theo thứ tự:
+
+1. `NEXT_PUBLIC_API_BASE_URL` — **tên chuẩn**, ưu tiên cao nhất;
+2. `NEXT_PUBLIC_API_URL` — tên cũ, deprecated, chỉ còn được nhận trong 1 phiên bản
+   (dev console sẽ in cảnh báo khi chỉ cấu hình tên cũ);
+3. `http://localhost:8080` — mặc định khi không cấu hình.
+
+URL được chọn luôn được cắt dấu `/` thừa ở cuối (`https://api.example.com/` →
+`https://api.example.com`) trước khi gán vào axios client.
 
 ---
 
@@ -63,10 +80,10 @@ npm install
 
 ### 2. Cấu hình biến môi trường (tùy chọn)
 
-Mặc định ứng dụng gọi `http://localhost:8080` nếu không cấu hình `NEXT_PUBLIC_API_URL`. Để trỏ tới Backend Render hoặc local khác, tạo tệp `.env.local`:
+Mặc định ứng dụng gọi `http://localhost:8080` nếu không cấu hình biến môi trường. Để trỏ tới Backend Render hoặc local khác, tạo tệp `.env.local`:
 
 ```env
-NEXT_PUBLIC_API_URL=https://vivuviet-backend-abq6.onrender.com
+NEXT_PUBLIC_API_BASE_URL=https://vivuviet-backend-abq6.onrender.com
 ```
 
 ### 3. Các lệnh phát triển và kiểm thử

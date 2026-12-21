@@ -7,6 +7,7 @@ import {
   useSessionStore,
   type SessionUser,
 } from "@/global-states/session-store";
+import { STORAGE_KEYS, getItem } from "@/utils/storage";
 import type { LoginInput } from "@/types/auth";
 
 export class AuthApiError extends Error {
@@ -118,9 +119,19 @@ export async function loginRequest(input: LoginInput): Promise<SessionUser> {
   }
 }
 
-/** Đăng xuất: thu hồi token ở backend, xóa cache /me và phiên local. */
+/**
+ * Đăng xuất: thu hồi token ở backend, xóa cache /me và phiên local.
+ * - BUG-DRV-20: đọc refresh token từ phiên (storage của session store) và gửi
+ *   kèm body để backend thu hồi phiên refresh.
+ * - Thiếu token → bỏ qua gọi API (không có gì để thu hồi) nhưng vẫn clear.
+ * - API lỗi → vẫn xóa cache /me và phiên local (báo ở caller nếu cần).
+ */
 export async function logoutRequest(): Promise<void> {
-  await logoutAPI().catch(() => undefined);
+  const refreshToken = getItem(STORAGE_KEYS.refreshToken);
+
+  if (refreshToken) {
+    await logoutAPI(refreshToken).catch(() => undefined);
+  }
 
   getQueryClient().removeQueries({ queryKey: ["me"] });
   useSessionStore.getState().clearSession();
