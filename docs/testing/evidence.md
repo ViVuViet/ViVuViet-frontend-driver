@@ -118,7 +118,7 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
  ✓ src/api/driver/trips/api/__tests__/endpoints.test.ts (16 tests) 138ms
  ✓ src/api/__tests__/interceptor.test.ts (8 tests) 161ms
  ✓ src/hooks/__tests__/use-require-session.test.tsx (3 tests) 161ms
- ✓ src/lib/auth/__tests__/session.test.ts (9 tests) 109ms
+ ✓ src/lib/auth/__tests__/session.test.ts (12 tests) 338ms
  ✓ src/app/dang-nhap/_hooks/__tests__/use-login.test.ts (2 tests) 124ms
  ✓ src/hooks/__tests__/use-logout-button.test.tsx (3 tests) 75ms
  ✓ src/hooks/__tests__/use-access-denied.test.tsx (2 tests) 64ms
