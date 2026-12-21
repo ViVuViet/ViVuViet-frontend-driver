@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw";
 import { API_BASE_URL } from "@/api/client/base";
 import { getQueryClient } from "@/api/query-client";
 import { useSessionStore } from "@/global-states/session-store";
-import { STORAGE_KEYS, getItem } from "@/utils/storage";
+import { STORAGE_KEYS, getItem, setItem } from "@/utils/storage";
 import { AuthApiError, loginRequest, logoutRequest } from "../session";
 import { makeMe } from "@/test/fixtures/me";
 import { server } from "@/test/msw/server";
@@ -145,27 +145,76 @@ describe("logoutRequest", () => {
     getQueryClient().clear();
   });
 
+  function captureLogout(
+    respond: () => HttpResponse = () => HttpResponse.json(envelope(null)),
+  ) {
+    const captured = { calls: 0, body: null as unknown };
+    server.use(
+      http.post(`${base}/auth/logout`, async ({ request }) => {
+        captured.calls += 1;
+        const text = await request.text();
+        captured.body = text.length > 0 ? JSON.parse(text) : null;
+
+        return respond();
+      }),
+    );
+
+    return captured;
+  }
+
+  it("gửi refreshToken từ session store và xoá sạch phiên + cache /me", async () => {
+    useSessionStore.setState({ user: { name: "Tài xế" } });
+    setItem(STORAGE_KEYS.refreshToken, "refresh-1");
+    setItem(STORAGE_KEYS.accessToken, "access-1");
+    getQueryClient().setQueryData(["me"], makeMe());
+    const captured = captureLogout();
+
+    await logoutRequest();
+
+    expect(captured.calls).toBe(1);
+    expect(captured.body).toEqual({
+      wsRequest: { refreshToken: "refresh-1" },
+    });
+    expect(getItem(STORAGE_KEYS.refreshToken)).toBeNull();
+    expect(getItem(STORAGE_KEYS.accessToken)).toBeNull();
+    expect(useSessionStore.getState().user).toBeNull();
+    expect(getQueryClient().getQueryData(["me"])).toBeUndefined();
+  });
+
   it("dù logoutAPI lỗi vẫn xoá phiên và cache /me", async () => {
     useSessionStore.setState({ user: { name: "Tài xế" } });
+    setItem(STORAGE_KEYS.refreshToken, "refresh-1");
     getQueryClient().setQueryData(["me"], makeMe());
-    server.use(
-      http.post(`${base}/auth/logout`, () =>
-        HttpResponse.json({ message: "boom" }, { status: 500 }),
-      ),
+    const captured = captureLogout(() =>
+      HttpResponse.json({ message: "boom" }, { status: 500 }),
     );
 
     await expect(logoutRequest()).resolves.toBeUndefined();
+    expect(captured.calls).toBe(1);
+    expect(useSessionStore.getState().user).toBeNull();
+    expect(getItem(STORAGE_KEYS.refreshToken)).toBeNull();
+    expect(getQueryClient().getQueryData(["me"])).toBeUndefined();
+  });
+
+  it("thiếu refresh token → bỏ qua gọi API nhưng vẫn clear phiên + cache", async () => {
+    useSessionStore.setState({ user: { name: "Tài xế" } });
+    getQueryClient().setQueryData(["me"], makeMe());
+    const captured = captureLogout();
+
+    await logoutRequest();
+
+    expect(captured.calls).toBe(0);
     expect(useSessionStore.getState().user).toBeNull();
     expect(getQueryClient().getQueryData(["me"])).toBeUndefined();
   });
 
   it("logout thành công cũng xoá phiên", async () => {
     useSessionStore.setState({ user: { name: "Tài xế" } });
-    server.use(
-      http.post(`${base}/auth/logout`, () => HttpResponse.json(envelope(null))),
-    );
+    setItem(STORAGE_KEYS.refreshToken, "refresh-1");
+    const captured = captureLogout();
 
     await logoutRequest();
+    expect(captured.calls).toBe(1);
     expect(useSessionStore.getState().user).toBeNull();
   });
 });
