@@ -121,6 +121,20 @@
 
 ---
 
+## 3quater. Chạy R3 (21/12/2026 20:37) — sau merge FE-P06 (`400757f`)
+
+| Bước | Lệnh | Kết quả |
+|---|---|---|
+| 1 | `npm run test` | **PASS — 61/61 files, 432/432 cases** (0 fail, 0 skip; 58/416 → +3 file / +16 case của FE-P06) |
+| 2 | `npx tsc --noEmit` | **PASS** — exit 0 |
+| 3 | `npm run lint` | **PASS** — exit 0 |
+| 4 | `npm run build` | **PASS** — `✓ Compiled successfully in 408ms`, `9/9` static routes (`out/`) |
+
+Bằng chứng: `temp/v4-log/R3-test-fe-driver.log`, `temp/v4-test-measure.json`
+(`frontend.driver`). Bảng §1/§3 ở trên giữ nguyên số 58/416 tại thời điểm commit docs R2.
+
+---
+
 ## 4. Tài liệu kiểm thử & build liên quan
 
 - **Kế hoạch & ma trận ca kiểm thử 3 tầng:** [`docs/testing/test-plan.md`](./test-plan.md)

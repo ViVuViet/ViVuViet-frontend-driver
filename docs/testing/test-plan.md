@@ -1,7 +1,9 @@
 # Test plan — Vi Vu Việt Tài xế (ViVuViet-frontend-driver) — Cổng tài xế
 
 > Theo quy ước kỹ thuật và kiểm thử của dự án. Đã triển khai + chạy **Vitest** (functional + integration +
-> UI component). Kết quả thực thi hiện tại (`npm run test`, đo 21/12/2026 16:51): **58 file / 416 case pass 100%**
+> UI component). Kết quả thực thi sau merge FE-P06 (`npm run test`, đo 21/12/2026 20:37):
+> **61 file / 432 case pass 100%** (0 fail; 3 file FE-P06 cộng 16 case: 4+8+4); tại thời điểm commit docs R2
+> (16:51) là **58 file / 416 case pass 100%**
 > (0 fail; `BUG-DRV-01..21` đã sửa — `BUG-DRV-21` fix trong W-DUONG-04,
 > test hồi quy FE-P06 ở W-DUONG-05 (3 file, thêm `use-dieu-hanh-page.incident.test.tsx`
 > để đủ quy tắc E.4), cùng nhánh `v4/duong-fix-incident`, cộng thêm sau merge docs này).

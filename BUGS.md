@@ -1,8 +1,10 @@
 # Bug report — Vi Vu Việt Tài xế (ViVuViet-frontend-driver)
 
-Chạy `npm run test`: **416/416 case pass** (58 file, đo lại 16:51 ngày
-21/12/2026). **Không còn case `it.fails`** — mọi test hồi quy của các bug dưới
-đây đang xanh, phủ đúng hành vi đã sửa.
+Chạy `npm run test`: **61 file / 432 case pass** sau khi merge FE-P06 (R3
+20:37 ngày 21/12/2026, `temp/v4-log/R3-test-fe-driver.log`); tại thời điểm commit
+docs R2 (W-LOC-06, 16:51) là **416/416 case pass** (58 file). **Không còn case
+`it.fails`** — mọi test hồi quy của các bug dưới đây đang xanh, phủ đúng hành vi
+đã sửa.
 
 Quy trình: đọc code → kết luận **code sai** → giữ
 test làm bằng chứng + regression → sửa code cho khớp hợp đồng.

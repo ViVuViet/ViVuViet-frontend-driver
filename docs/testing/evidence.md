@@ -253,6 +253,23 @@ $ npm test -- --run          # 21/12/2026 16:51 (R2, đo lại trên v4/loc-docs
 
 ---
 
+## 3quater. Bằng chứng chạy R3 (21/12/2026 20:37) — sau merge FE-P06
+
+```text
+$ TZ=Asia/Ho_Chi_Minh npx vitest run --run   # 21/12/2026 20:37, main @ 400757f
+ Test Files  61 passed (61)
+      Tests  432 passed (432)
+$ npx tsc --noEmit     # exit 0
+$ npm run lint         # exit 0
+$ npm run build        # exit 0 — 9/9 static routes (out/)
+```
+
+- 3 file FE-P06 mới: `use-operate-trip.incident.test.ts` (4 case),
+  `incident-modal.error.test.tsx` (8 case), `use-dieu-hanh-page.incident.test.tsx` (4 case).
+- Log đầy đủ: `temp/v4-log/R3-test-fe-driver.log`; số đo: `temp/v4-test-measure.json` (`frontend.driver`).
+
+---
+
 ## 4. Liên kết triển khai & tài liệu liên quan
 
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-driver.pages.dev/
