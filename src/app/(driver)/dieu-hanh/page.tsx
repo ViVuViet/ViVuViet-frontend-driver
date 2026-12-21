@@ -46,6 +46,8 @@ function OperateTripContent({ tripId }: { tripId: string }) {
     collectPayment,
     submitIncident,
     incidentOpen,
+    incidentError,
+    openIncidentModal,
     setIncidentOpen,
     confirmEndOpen,
     setConfirmEndOpen,
@@ -140,7 +142,7 @@ function OperateTripContent({ tripId }: { tripId: string }) {
               <TripSidebar
                 summary={trip.summary}
                 status={trip.status}
-                onReportIncident={() => setIncidentOpen(true)}
+                onReportIncident={openIncidentModal}
                 onEndTrip={requestEndTrip}
                 isEnding={isMutating("complete")}
               />
@@ -163,6 +165,7 @@ function OperateTripContent({ tripId }: { tripId: string }) {
         onOpenChange={setIncidentOpen}
         onSubmit={submitIncident}
         isSubmitting={isMutating("incident")}
+        error={incidentError}
       />
     </main>
   );

@@ -20,8 +20,9 @@ const INCIDENT_TYPES: { value: DriverIncidentType; label: string }[] = [
 interface IncidentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (type: string, description: string) => void;
+  onSubmit: (type: string, description: string) => void | Promise<void>;
   isSubmitting: boolean;
+  error?: string | null;
 }
 
 export function IncidentModal({
@@ -29,11 +30,14 @@ export function IncidentModal({
   onOpenChange,
   onSubmit,
   isSubmitting,
+  error = null,
 }: IncidentModalProps) {
-  const { type, description, setType, setDescription, handleSubmit } =
+  const { type, description, notice, setType, setDescription, handleSubmit } =
     useIncidentModal({
       onSubmit,
     });
+
+  const alertMessage = error ?? notice;
 
   /*
    * Xoá form khi đóng modal: modal luôn mounted nên state sống qua các lần
@@ -98,6 +102,15 @@ export function IncidentModal({
         </p>
 
         <form className="mt-[18px] grid gap-3.5" noValidate onSubmit={handleSubmit}>
+          {alertMessage ? (
+            <p
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] font-medium leading-[1.5] text-red-700"
+            >
+              {alertMessage}
+            </p>
+          ) : null}
+
           <div>
             <label htmlFor="incidentType" className={LABEL}>
               Loại sự cố

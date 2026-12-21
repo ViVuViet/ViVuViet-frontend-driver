@@ -79,11 +79,19 @@ export function useOperateTrip({ tripId }: UseOperateTripProps) {
     };
   }, [tripId]);
 
+  /*
+   * BUG-DRV-21: trả `true`/`false` và luôn tắt cờ đang chạy; lỗi được báo
+   * lại cho caller (ném ra ngoài) thay vì nuốt im lặng — modal báo sự cố cần
+   * biết thất bại để giữ nguyên form và hiện lỗi cho tài xế.
+   */
   const runAction = useCallback(
     async (action: string, fn: () => Promise<void>) => {
       setMutating((prev) => new Set([...prev, action]));
       try {
         await fn();
+        return true;
+      } catch (err: unknown) {
+        throw new Error(errorMessage(err));
       } finally {
         setMutating((prev) => {
           const next = new Set(prev);
@@ -134,7 +142,7 @@ export function useOperateTrip({ tripId }: UseOperateTripProps) {
 
   const submitIncident = useCallback(
     async (type: string, description: string) => {
-      await runAction("incident", async () => {
+      return runAction("incident", async () => {
         await reportIncidentAPI(tripId, type, description);
       });
     },
