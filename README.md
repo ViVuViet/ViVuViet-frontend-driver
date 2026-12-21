@@ -112,4 +112,17 @@ npm run build
 - [Kiến trúc hệ thống & Design Patterns](docs/ARCHITECTURE.md)
 - [Ma trận truy xuất yêu cầu (RTM)](docs/REQUIREMENTS_TRACEABILITY.md)
 - [Danh mục đặc tả tính năng theo 3 Sprint](docs/features/README.md)
-- [Kế hoạch kiểm thử](docs/testing/test-plan.md) & [Báo cáo lỗi BUG-DRV-01..07](BUGS.md)
+- [Kế hoạch kiểm thử](docs/testing/test-plan.md) & [Báo cáo lỗi BUG-DRV-01..24](BUGS.md)
+
+---
+
+## Trạng thái kiểm thử (R2 — 21/12/2026)
+
+- `npm run test`: **58 file / 416 case pass 100%** (0 fail, 0 skip, 0 `it.fails`)
+  — đo lúc 16:51 ngày 21/12/2026, trạng thái trước merge bộ FE-P06.
+- `npx tsc --noEmit` + `npm run lint` + `npm run build`: sạch lỗi.
+- Bug đã sửa kèm test hồi quy: `BUG-DRV-01..21` (chi tiết tại [BUGS.md](BUGS.md));
+  audit còn `BUG-DRV-22..24` theo dõi ở bước sau.
+- Bộ test FE-P06 (BUG-DRV-21 — 3 file `use-operate-trip.incident.test.ts`,
+  `incident-modal.error.test.tsx`, `use-dieu-hanh-page.incident.test.tsx`)
+  nằm trên nhánh `v4/duong-fix-incident`, merge sau tài liệu này.
