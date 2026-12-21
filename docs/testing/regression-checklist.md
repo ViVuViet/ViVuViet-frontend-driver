@@ -1,6 +1,6 @@
 # Regression Checklist (Chốt trước Release v1.0) — FE Cổng Tài xế (`ViVuViet-frontend-driver`)
 
-- **Ngày kiểm chứng:** 21/12/2026 (R2 — cập nhật từ lần 14/12/2026)
+- **Ngày kiểm chứng:** 21/12/2026 (cập nhật V4; mốc trước đó: 14/12/2026)
 - **Phạm vi:** 6 màn hình (`/`, `/dang-nhap`, `/lich-chay`, `/dieu-hanh`, `/chuyen`, `/ho-so`) & toàn bộ `src/`
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-driver.pages.dev/
 
@@ -8,7 +8,7 @@
 
 ## 1. Cổng kiểm tra Regression trước Release
 
-- [x] **Vitest Suite:** `npm run test` (`TZ=Asia/Ho_Chi_Minh npx vitest run`) chạy sạch **58/58 files · 416/416 cases pass (0 fail, 0 `.skip`, 0 `it.fails`)** theo báo cáo [`execution-report.md`](./execution-report.md).
+- [x] **Vitest Suite:** `npm run test` (`TZ=Asia/Ho_Chi_Minh npx vitest run`) chạy sạch **61/61 files · 432/432 cases pass (0 fail, 0 `.skip`, 0 `it.fails`)** theo báo cáo [`execution-report.md`](./execution-report.md).
 - [x] **Static Analysis & TypeScript:** `npx next typegen && npx tsc --noEmit` đạt `0` lỗi kiểu tĩnh; `npm run lint` đạt `0` errors, `0` warnings.
 - [x] **Production Static Export Build:** `npx next build --webpack` xuất sạch thư mục tĩnh `out/` (`9/9` static routes) phục vụ Cloudflare Pages ([`docs/BUILD.md`](../BUILD.md)).
 - [x] **Driver Auth, Token Expiry & Open-Redirect Guard:** Chỉ cho phép tài khoản `DRIVER` + `ACTIVE`; `session-store` theo dõi `accessTokenExpiresAt` và xóa `refreshToken` cũ khi đăng nhập mới; `safeRedirectPath` chặn open-redirect/vòng lặp.
@@ -40,10 +40,10 @@
 | `BUG-DRV-17` | Bật hộp thoại `ConfirmModal` xác nhận trước khi "Kết thúc chuyến" | `confirm-modal.tsx`, `use-dieu-hanh-page.ts` | `confirm-modal.test.tsx`, `use-dieu-hanh-page.test.tsx` | **FIXED & LOCKED** |
 | `BUG-DRV-18` | Tính `lateMinutes` trong `normalizeDriverTrip` cho badge "Trễ" | `src/lib/driver/trips.ts`, `schedule.ts` | `src/lib/driver/__tests__/trips.test.ts`, `src/app/(driver)/_utils/__tests__/schedule.test.ts` | **FIXED & LOCKED** |
 | `BUG-DRV-19` | Xóa dead exports (`startTrip`/`reload`/`today`) ở `use-operate-trip.ts` | `src/app/(driver)/dieu-hanh/_hooks/use-operate-trip.ts` | `npm run lint` + `npx tsc --noEmit` + `execution-report.md` | **FIXED & LOCKED** |
-| `BUG-DRV-20` | `logoutAPI` gửi `wsRequest.refreshToken` để BE thu hồi phiên refresh; mất refresh token vẫn gọi API blacklist access token; API lỗi vẫn clear phiên + cache `/me` (W-LOC-04/05 + commit bổ sung `dc8323a`, deviation đã ghi) | `src/api/auth/api/logout.ts`, `src/lib/auth/session.ts` | `src/api/auth/api/__tests__/logout.test.ts` (4 case), `src/lib/auth/__tests__/session.test.ts` (12 case — gồm 1 case blacklist của `dc8323a`), `src/api/client/__tests__/base-env.test.ts` (5 case) | **FIXED & LOCKED** |
-| `BUG-DRV-21` | Báo sự cố màn Điều hành: lỗi hiện trên modal (`role="alert"`), giữ form, không nuốt lỗi, chỉ đóng/reset khi thành công (W-DUONG-04) | `src/app/(driver)/dieu-hanh/_hooks/use-operate-trip.ts`, `_components/incident-modal.tsx` | `use-operate-trip.incident.test.ts`, `incident-modal.error.test.tsx`, `use-dieu-hanh-page.incident.test.tsx` (FE-P06 — W-DUONG-05, đã merge `400757f`) | **FIXED & LOCKED** (61 file / 432 case, R3) |
+| `BUG-DRV-20` | `logoutAPI` gửi `wsRequest.refreshToken` để BE thu hồi phiên refresh; mất refresh token vẫn gọi API blacklist access token; API lỗi vẫn clear phiên + cache `/me` (`dc8323a`) | `src/api/auth/api/logout.ts`, `src/lib/auth/session.ts` | `src/api/auth/api/__tests__/logout.test.ts` (4 case), `src/lib/auth/__tests__/session.test.ts` (12 case — gồm 1 case blacklist của `dc8323a`), `src/api/client/__tests__/base-env.test.ts` (5 case) | **FIXED & LOCKED** |
+| `BUG-DRV-21` | Báo sự cố màn Điều hành: lỗi hiện trên modal (`role="alert"`), giữ form, không nuốt lỗi, chỉ đóng/reset khi thành công | `src/app/(driver)/dieu-hanh/_hooks/use-operate-trip.ts`, `_components/incident-modal.tsx` | `use-operate-trip.incident.test.ts` (4 case), `incident-modal.error.test.tsx` (8 case), `use-dieu-hanh-page.incident.test.tsx` (4 case) (đã merge `400757f`) | **FIXED & LOCKED** (61 file / 432 case) |
 
-*(Ghi chú: 5 phát hiện low/medium qua audit code `BUG-DRV-20..24` đã được ghi nhận ở [`BUGS.md`](../../BUGS.md#đã-fix-trong-lần-v4-này-audit-bug-drv-2024). `BUG-DRV-20` (FE-P05) và `BUG-DRV-21` (FE-P06) đã sửa — test FE-P06 merge vào main sau docs này; `BUG-DRV-22..24` theo dõi ở bước sau, không ảnh hưởng 416/416 test pass tại thời điểm đo.)*
+*(Ghi chú: 5 phát hiện low/medium qua audit code `BUG-DRV-20..24` đã được ghi nhận ở [`BUGS.md`](../../BUGS.md#đã-fix-trong-lần-v4-này-audit-bug-drv-2024). `BUG-DRV-20` và `BUG-DRV-21` đã sửa và khóa bằng test hồi quy (`61/61` file, `432/432` case); `BUG-DRV-22..24` theo dõi ở bước sau.)*
 
 ---
 

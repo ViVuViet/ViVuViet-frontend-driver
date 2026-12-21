@@ -1,12 +1,8 @@
 # Test plan — Vi Vu Việt Tài xế (ViVuViet-frontend-driver) — Cổng tài xế
 
 > Theo quy ước kỹ thuật và kiểm thử của dự án. Đã triển khai + chạy **Vitest** (functional + integration +
-> UI component). Kết quả thực thi sau merge FE-P06 (`npm run test`, đo 21/12/2026 20:37):
-> **61 file / 432 case pass 100%** (0 fail; 3 file FE-P06 cộng 16 case: 4+8+4); tại thời điểm commit docs R2
-> (16:51) là **58 file / 416 case pass 100%**
-> (0 fail; `BUG-DRV-01..21` đã sửa — `BUG-DRV-21` fix trong W-DUONG-04,
-> test hồi quy FE-P06 ở W-DUONG-05 (3 file, thêm `use-dieu-hanh-page.incident.test.tsx`
-> để đủ quy tắc E.4), cùng nhánh `v4/duong-fix-incident`, cộng thêm sau merge docs này).
+> UI component). Kết quả thực thi V4 (`npm run test`, đo 21/12/2026):
+> **61 file / 432 case pass 100%** (`0` fail, `0` skip; `BUG-DRV-01..21` đã sửa và khóa bằng test hồi quy — trong đó `BUG-DRV-21` bổ sung `3` file test / `16` case: `4+8+4` trên nhánh `v4/duong-fix-incident`, đã merge vào `main`).
 
 ## 1. Mục tiêu & phạm vi
 
@@ -22,10 +18,10 @@
 
 | Tầng kiểm thử | Số file | Số case | Tiêu chí phân loại |
 |---|---:|---:|---|
-| **Functional** | 27 | 199 | Logic thuần: `utils/*` (`format`, `route`, `storage` + boundaries), `lib/driver/*` (`operate`, `trips` + boundaries), `lib/auth/paths*`, `(driver)/_utils/schedule*`, `ho-so/_utils/profile*`, `dang-nhap/_utils/status`, `session-store`, `api/types`, `api/client-base`, `api/client/base-env` (mới — FE-P05), `api/driver/errors*`, `trips/api/_shared`, pure hooks không dùng MSW (`use-date-picker`, `use-mounted`, `use-popover-position`) |
-| **UI** | 14 | 111 | Component React thuần (`render` với RTL, không MSW): `Icon`, `DatePicker`, `RequireSession`, `Portal`, `TripCard`, `ScheduleBoard`, `RejectTripModal`, `AssignmentPanel`, `IncidentModal`, `TripPassengersPanel`, `ConfirmModal`, `PassengersPanel`, `TripSidebar`, `ReadonlyFields` |
-| **Integration** | 17 | 106 | Kiểm thử tích hợp với MSW/HTTP & session: `interceptor`, `method`, `profile-endpoints`, `trips/api/endpoints`, `lib/auth/session*` (+3 case logout BUG-DRV-20), `api/auth/api/logout` (mới — FE-P05), `use-login`, `use-dieu-hanh-page`, `use-access-denied`, `use-driver-access`, `use-logout-button`, `use-require-session`, `DriverHeader`, `LoginForm`, `AccessDenied`, `LogoutButton` |
-| **Tổng cộng** | **58** | **416** | Pass 100% (Vitest + jsdom + RTL + MSW) |
+| **Functional** | 27 | 199 | Logic thuần: `utils/*` (`format`, `route`, `storage` + boundaries), `lib/driver/*` (`operate`, `trips` + boundaries), `lib/auth/paths*`, `(driver)/_utils/schedule*`, `ho-so/_utils/profile*`, `dang-nhap/_utils/status`, `session-store`, `api/types`, `api/client-base`, `api/client/base-env` (V4), `api/driver/errors*`, `trips/api/_shared`, pure hooks không dùng MSW (`use-date-picker`, `use-mounted`, `use-popover-position`) |
+| **UI** | 15 | 119 | Component React thuần (`render` với RTL, không MSW): `Icon`, `DatePicker`, `RequireSession`, `Portal`, `TripCard`, `ScheduleBoard`, `RejectTripModal`, `AssignmentPanel`, `IncidentModal`, `incident-modal.error` (V4 — 8 case), `TripPassengersPanel`, `ConfirmModal`, `PassengersPanel`, `TripSidebar`, `ReadonlyFields` |
+| **Integration** | 19 | 114 | Kiểm thử tích hợp với MSW/HTTP & session: `interceptor`, `method`, `profile-endpoints`, `trips/api/endpoints`, `lib/auth/session*` (+3 case logout BUG-DRV-20), `api/auth/api/logout` (V4), `use-login`, `use-dieu-hanh-page`, `use-dieu-hanh-page.incident` (V4 — 4 case), `use-operate-trip.incident` (V4 — 4 case), `use-access-denied`, `use-driver-access`, `use-logout-button`, `use-require-session`, `DriverHeader`, `LoginForm`, `AccessDenied`, `LogoutButton` |
+| **Tổng cộng** | **61** | **432** | Pass 100% (Vitest + jsdom + RTL + MSW) |
 
 ## 2. Tham chiếu
 
@@ -76,9 +72,9 @@
 | SC-10 | Đăng xuất dù API lỗi | DRIVER | P1 | Integration |
 | SC-11 | Màn chặn truy cập + đăng xuất | — | P1 | UI |
 | SC-12 | Chuẩn hoá lỗi API tài xế | DRIVER | P1 | Functional |
-| SC-13 | Env API: ưu tiên `NEXT_PUBLIC_API_BASE_URL`, fallback tên cũ, cắt `/` cuối (FE-P05) | build/deploy | P0 | Functional |
-| SC-14 | Logout gửi `refreshToken` để thu hồi phiên; lỗi API vẫn clear (BUG-DRV-20, FE-P05) | DRIVER | P0 | Integration |
-| SC-15 | Báo sự cố lỗi → hiển thị lỗi trên modal, giữ form, không nuốt lỗi (BUG-DRV-21, FE-P06 — W-DUONG-04 đã fix, test theo W-DUONG-05) | DRIVER | P0 | UI/Integration |
+| SC-13 | Env API: ưu tiên `NEXT_PUBLIC_API_BASE_URL`, fallback tên cũ, cắt `/` cuối (F-15) | build/deploy | P0 | Functional |
+| SC-14 | Logout gửi `refreshToken` để thu hồi phiên; lỗi API vẫn clear (BUG-DRV-20) | DRIVER | P0 | Integration |
+| SC-15 | Báo sự cố lỗi → hiển thị lỗi trên modal, giữ form, không nuốt lỗi (BUG-DRV-21) | DRIVER | P0 | UI/Integration |
 
 ## 7. Functional test case (trích)
 
@@ -123,10 +119,10 @@
 | IT-11 | logout mất refresh token, còn access token | MSW chặn POST | vẫn gọi API không body (blacklist access), clear sạch |
 | IT-12 | logout không còn token nào | MSW chặn POST | bỏ qua gọi API (0 request), vẫn clear |
 
-## 9bis. Bổ sung R2 — chi tiết ca kiểm thử FE-P05 (BUG-DRV-20 + FE-4/F-15)
+## 9bis. Bổ sung V4 — chi tiết ca kiểm thử `BUG-DRV-20`, `F-15` và `BUG-DRV-21`
 
-Bộ ca thêm/sửa trong R2 (chạy lần đầu 21/12/2026, toàn bộ PASS — bằng chứng
-[`evidence.md` §3/§3bis](./evidence.md)):
+Bộ ca thêm/sửa trong V4 (chạy thực tế ngày 21/12/2026, toàn bộ PASS — bằng chứng
+[`evidence.md` §3](./evidence.md)):
 
 | File | Ca kiểm thử | Kết quả mong đợi |
 |---|---|---|
@@ -142,11 +138,10 @@ Bộ ca thêm/sửa trong R2 (chạy lần đầu 21/12/2026, toàn bộ PASS �
 | `src/lib/auth/__tests__/session.test.ts` (nhóm `logoutRequest`) | gửi refreshToken từ session store và xoá sạch phiên + cache `/me` | storage + React Query cache reset |
 | `src/lib/auth/__tests__/session.test.ts` (nhóm `logoutRequest`) | dù logoutAPI lỗi vẫn xoá phiên và cache `/me` | không treo phiên chết |
 | `src/lib/auth/__tests__/session.test.ts` (nhóm `logoutRequest`) | không còn token nào → bỏ qua gọi API nhưng vẫn clear phiên + cache | 0 request HTTP |
-| `src/lib/auth/__tests__/session.test.ts` (nhóm `logoutRequest`) | mất refresh token nhưng còn access token → vẫn gọi API (không body) để blacklist | đúng hành vi BE thật (dc8323a) |
+| `src/lib/auth/__tests__/session.test.ts` (nhóm `logoutRequest`) | mất refresh token nhưng còn access token → vẫn gọi API (không body) để blacklist | đúng hành vi BE thật (`dc8323a`) |
 | `src/lib/auth/__tests__/session.test.ts` (nhóm `logoutRequest`) | logout thành công cũng xoá phiên | quay về `/dang-nhap` |
 
-Bộ FE-P06 (BUG-DRV-21 — W-DUONG-04 fix mã, W-DUONG-05 thêm test) chưa vào main
-tại thời điểm đo 58/416; merge sau W-LOC-06. 3 file test FE-P06 dự kiến:
+Bộ 3 file test hồi quy `BUG-DRV-21` (đã hợp nhất vào `main` tại `400757f`):
 
 | File | Ca kiểm thử | Kết quả mong đợi |
 |---|---|---|
@@ -154,7 +149,7 @@ tại thời điểm đo 58/416; merge sau W-LOC-06. 3 file test FE-P06 dự ki�
 | `src/app/(driver)/dieu-hanh/_components/__tests__/incident-modal.error.test.tsx` | modal nhận `error` → `role="alert"` hiện thông báo; giữ giá trị select + textarea; `isSubmitting` → nút Gửi khoá; gửi thành công → form reset; đóng modal → xoá draft | không mất nội dung đã nhập khi lỗi |
 | `src/app/(driver)/dieu-hanh/_hooks/__tests__/use-dieu-hanh-page.incident.test.tsx` | page-level: API lỗi → `incidentOpen` giữ `true`, `incidentError` có message; thành công → modal đóng + lỗi xoá; thử lại → gọi API đúng 1 lần | modal không đóng giả, không double-submit |
 
-Xem thêm [`BUGS.md` BUG-DRV-21](../../BUGS.md) và deviation R2.
+Xem thêm [`BUGS.md` BUG-DRV-21](../../BUGS.md).
 
 ## 10. Test data
 
@@ -168,18 +163,12 @@ Xem thêm [`BUGS.md` BUG-DRV-21](../../BUGS.md) và deviation R2.
 ## 11. Entry/exit criteria
 
 - **Entry**: devDeps test đã cài; `npm run lint` + `npx tsc --noEmit` xanh.
-- **Exit**: 416/416 case pass (tại thời điểm W-LOC-06; sẽ tăng thêm bộ FE-P06 khi merge W-DUONG-05); `BUG-DRV-01..21` đã sửa kèm test hồi quy trong `BUGS.md`; không `.skip`.
+- **Exit**: **432/432 case pass (61 file)**; `BUG-DRV-01..21` đã sửa kèm test hồi quy trong `BUGS.md`; không `.skip`.
 
 ## 12. Lệch đã biết / rủi ro còn lại
 
-- **BUG-DRV-21** (báo sự cố nuốt lỗi): ĐÃ FIX trong W-DUONG-04
-  (nhánh `v4/duong-fix-incident`); bộ test hồi quy FE-P06 ở W-DUONG-05 (3 file
-  test cùng nhánh, thêm 1 file page-level để đủ E.4 ≥3 file test) — docs này
-  commit trước nhánh đó nên số case tổng sẽ tăng sau merge (deviation R2);
-  các mục khác xem `BUGS.md`.
-- **Commit bổ sung `dc8323a`** (Lộc, ngoài kế hoạch): logout vẫn gọi API
-  blacklist access token khi mất refresh token — thuộc BUG-DRV-20, net nhỏ
-  (+20/−4), test đi kèm trong `session.test.ts`; đã ghi deviation R2.
+- **BUG-DRV-21** (báo sự cố nuốt lỗi): ĐÃ FIX (`v4/duong-fix-incident`) kèm 3 file test hồi quy (16 case) đã hợp nhất vào `main`; các mục khác xem `BUGS.md`.
+- **Commit `dc8323a`** (Lê Quang Lộc): logout vẫn gọi API blacklist access token khi thiếu refresh token — thuộc `BUG-DRV-20`, test đi kèm trong `session.test.ts`.
 - E2E Playwright chưa chạy (thiếu browser). Cần backend + seed tài xế để chạy.
 - Rủi ro thấp khác: `formatMoney(NaN/Infinity)` ra `"NaN ₫"`/`"∞ ₫"`;
   `formatTime` (TZ cố định) vs `formatLocalTime` (TZ máy) có thể lệch khi máy

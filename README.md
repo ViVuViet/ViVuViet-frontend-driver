@@ -24,7 +24,7 @@
 | **Cổng Quản trị** | Cloudflare Pages | https://vivuviet-frontend-admin.pages.dev/ |
 
 > **Lưu ý quan trọng cho giảng viên và người dùng thử nghiệm:**
-> Backend của hệ thống được triển khai trên **Render Free Tier** (server không bật 24/7 và sẽ tự động ngủ khi không có request trong một khoảng thời gian). Khi bắt đầu kiểm thử hoặc sử dụng, vui lòng mở trước trang **Swagger UI** tại https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html và **đợi server khởi động xong (khoảng 30–60 giây cho đến khi Swagger UI tải hoàn tất)** rồi mới truy cập vào 3 cổng Frontend trên Cloudflare Pages (`driver`, `user`, `admin`) để hệ thống hoạt động ổn định, tránh lỗi timeout ở các request đầu tiên.
+> Backend của hệ thống được triển khai trên **Render Free Tier** (server không bật 24/7 và sẽ tự động ngủ khi không có request trong một khoảng thời gian). Khi bắt đầu kiểm thử hoặc sử dụng, vui lòng mở trước trang **Swagger UI** tại https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html và **đợi server khởi động xong (khoảng 1–2,5 phút cho đến khi Swagger UI tải hoàn tất)** rồi mới truy cập vào 3 cổng Frontend trên Cloudflare Pages (`driver`, `user`, `admin`) để hệ thống hoạt động ổn định, tránh lỗi timeout ở các request đầu tiên.
 
 ---
 
@@ -116,15 +116,10 @@ npm run build
 
 ---
 
-## Trạng thái kiểm thử (R2 — 21/12/2026)
+## Trạng thái kiểm thử (V4 — 21/12/2026)
 
-- `npm run test`: **61 file / 432 case pass 100%** (0 fail, 0 skip, 0 `it.fails`)
-  — đo lúc 20:37 ngày 21/12/2026 sau khi merge bộ FE-P06
-  (`temp/v4-log/R3-test-fe-driver.log`); trước merge FE-P06 là 58 file / 416 case
-  (đo 16:51 cùng ngày).
-- `npx tsc --noEmit` + `npm run lint` + `npm run build`: sạch lỗi.
+- `npm run test`: **61 file / 432 case pass 100%** (`0` fail, `0` skip, `0` `it.fails`).
+- `npx tsc --noEmit` + `npm run lint` + `npm run build`: sạch lỗi (`9/9` static routes `out/`).
 - Bug đã sửa kèm test hồi quy: `BUG-DRV-01..21` (chi tiết tại [BUGS.md](BUGS.md));
   audit còn `BUG-DRV-22..24` theo dõi ở bước sau.
-- Bộ test FE-P06 (BUG-DRV-21 — 3 file `use-operate-trip.incident.test.ts`,
-  `incident-modal.error.test.tsx`, `use-dieu-hanh-page.incident.test.tsx`)
-  đã merge vào main (`400757f`) — số liệu trên (61/432) là sau merge.
+- Bộ test `BUG-DRV-21` gồm 3 file (`use-operate-trip.incident.test.ts` 4, `incident-modal.error.test.tsx` 8, `use-dieu-hanh-page.incident.test.tsx` 4) đã hợp nhất vào `main` (`400757f`).
