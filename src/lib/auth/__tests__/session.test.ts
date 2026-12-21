@@ -196,7 +196,7 @@ describe("logoutRequest", () => {
     expect(getQueryClient().getQueryData(["me"])).toBeUndefined();
   });
 
-  it("thiếu refresh token → bỏ qua gọi API nhưng vẫn clear phiên + cache", async () => {
+  it("không còn token nào → bỏ qua gọi API nhưng vẫn clear phiên + cache", async () => {
     useSessionStore.setState({ user: { name: "Tài xế" } });
     getQueryClient().setQueryData(["me"], makeMe());
     const captured = captureLogout();
@@ -206,6 +206,19 @@ describe("logoutRequest", () => {
     expect(captured.calls).toBe(0);
     expect(useSessionStore.getState().user).toBeNull();
     expect(getQueryClient().getQueryData(["me"])).toBeUndefined();
+  });
+
+  it("mất refresh token nhưng còn access token → vẫn gọi API (không body) để blacklist", async () => {
+    useSessionStore.setState({ user: { name: "Tài xế" } });
+    setItem(STORAGE_KEYS.accessToken, "access-1");
+    const captured = captureLogout();
+
+    await logoutRequest();
+
+    expect(captured.calls).toBe(1);
+    expect(captured.body).toBeNull();
+    expect(getItem(STORAGE_KEYS.accessToken)).toBeNull();
+    expect(useSessionStore.getState().user).toBeNull();
   });
 
   it("logout thành công cũng xoá phiên", async () => {
